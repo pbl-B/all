@@ -1,0 +1,1597 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <title>API動作確認</title>
+</head>
+
+<body>
+
+    <h1>落とし物管理アプリ</h1>
+
+    <h2>API動作確認</h2>
+
+    <button id="checkConnectionButton">
+        Supabase接続を確認
+    </button>
+
+    <pre id="connectionResult" aria-live="polite"></pre>
+
+    <h3>新規登録テスト</h3>
+
+    <form id="signUpForm">
+        <label for="signUpName">氏名</label>
+        <input id="signUpName" type="text" autocomplete="name" required>
+
+        <label for="signUpEmail">メールアドレス</label>
+        <input id="signUpEmail" type="email" autocomplete="email" required>
+
+        <label for="signUpPassword">パスワード</label>
+        <input id="signUpPassword" type="password" autocomplete="new-password" required>
+
+        <button id="signUpButton" type="submit">新規登録</button>
+    </form>
+    <p id="signUpStatus" aria-live="polite"></p>
+
+    <h3>ログインテスト</h3>
+
+    <label for="email">メールアドレス</label>
+    <input id="email" type="email" autocomplete="username">
+
+    <label for="password">パスワード</label>
+    <input id="password" type="password" autocomplete="current-password">
+
+    <button id="signInButton">ログイン</button>
+    <button id="signOutButton">ログアウト</button>
+
+    <p id="authStatus" aria-live="polite">ログイン状態を確認中...</p>
+    <p id="currentUser" aria-live="polite"></p>
+
+    <button id="getItemsButton">
+        保管物一覧を取得
+    </button>
+
+    <h3>取得結果</h3>
+
+    <pre id="result"></pre>
+
+    <h3>受け取り申請テスト</h3>
+    <p id="applicationTestNote">Supabaseに実際に申請を登録します。対象IDは保管物一覧で確認してください。申請内容には自動で「【テスト】」を付けます。</p>
+    <form id="applicationForm" aria-describedby="applicationTestNote">
+        <p>
+            <label for="applicationItemId">対象の落とし物ID</label>
+            <input id="applicationItemId" type="text" required>
+        </p>
+        <p>
+            <label for="applicationPreferredDatetime">受け取り希望日時（日本時間）</label>
+            <input id="applicationPreferredDatetime" type="datetime-local" required>
+        </p>
+        <p>
+            <label for="applicationMessage">申請内容</label>
+            <textarea id="applicationMessage" required></textarea>
+        </p>
+        <button id="createApplicationButton" type="submit">受け取り申請（テスト）</button>
+    </form>
+    <p id="applicationStatus" aria-live="polite"></p>
+
+    <h3>受け取り申請一覧の取得テスト</h3>
+    <button id="getMyApplicationsButton" type="button">自分の受け取り申請一覧を取得</button>
+    <pre id="myApplicationsResult" aria-live="polite"></pre>
+
+    <h3>落とし物登録テスト</h3>
+    <p id="lostItemTestNote">Supabaseに実際に登録します。物品名には自動で「【テスト】」を付けます。テスト用の情報を入力してください。</p>
+    <form id="lostItemForm" aria-describedby="lostItemTestNote">
+        <p>
+            <label for="lostItemName">物品名</label>
+            <input id="lostItemName" type="text" placeholder="テスト用の傘" required>
+        </p>
+        <p>
+            <label for="lostItemDescription">特徴</label>
+            <textarea id="lostItemDescription" required></textarea>
+        </p>
+        <p>
+            <label for="lostItemFoundDate">拾得日時（日本時間）</label>
+            <input id="lostItemFoundDate" type="datetime-local" required>
+        </p>
+        <p>
+            <label for="lostItemFoundLocation">拾得場所</label>
+            <input id="lostItemFoundLocation" type="text" required>
+        </p>
+        <button id="addLostItemButton" type="submit">落とし物を登録（テスト）</button>
+    </form>
+    <p id="addLostItemStatus" aria-live="polite"></p>
+
+    <h3>紛失物登録テスト</h3>
+    <p id="missingReportTestNote">Supabaseに実際に登録します。物品名には自動で「【テスト】」を付けます。テスト用の情報を入力してください。</p>
+    <form id="missingReportForm" aria-describedby="missingReportTestNote">
+        <p>
+            <label for="missingItemName">物品名</label>
+            <input id="missingItemName" type="text" placeholder="テスト用の傘" required>
+        </p>
+        <p>
+            <label for="missingDescription">特徴</label>
+            <textarea id="missingDescription" required></textarea>
+        </p>
+        <p>
+            <label for="missingLostDate">紛失日時（日本時間）</label>
+            <input id="missingLostDate" type="datetime-local" required>
+        </p>
+        <p>
+            <label for="missingLostLocation">紛失場所</label>
+            <input id="missingLostLocation" type="text" required>
+        </p>
+        <button id="addMissingReportButton" type="submit">紛失物を登録（テスト）</button>
+    </form>
+    <p id="addMissingReportStatus" aria-live="polite"></p>
+
+    <h3>紛失物更新テスト</h3>
+    <p>自分が登録したテスト用データのIDを指定してください。Supabase上のデータを実際に変更します。</p>
+    <form id="updateMissingReportForm">
+        <p><label for="updateReportId">対象の紛失物ID</label>
+            <input id="updateReportId" type="text" required></p>
+        <p><label for="updateReportName">物品名</label>
+            <input id="updateReportName" type="text" required></p>
+        <p><label for="updateReportDescription">特徴</label>
+            <textarea id="updateReportDescription" required></textarea></p>
+        <p><label for="updateReportDate">紛失日時（日本時間）</label>
+            <input id="updateReportDate" type="datetime-local" required></p>
+        <p><label for="updateReportLocation">紛失場所</label>
+            <input id="updateReportLocation" type="text" required></p>
+        <button id="updateMissingReportButton" type="submit">紛失物を更新（テスト）</button>
+    </form>
+    <p id="updateMissingReportStatus" aria-live="polite"></p>
+
+    <h3>紛失物削除テスト</h3>
+    <form id="deleteMissingReportForm">
+        <p><label for="deleteReportId">対象の紛失物ID</label>
+            <input id="deleteReportId" type="text" required></p>
+        <button id="deleteMissingReportButton" type="submit">紛失物を削除（テスト）</button>
+    </form>
+    <p id="deleteMissingReportStatus" aria-live="polite"></p>
+    <h4>更新・削除後の自分の紛失物一覧</h4>
+    <pre id="editedMissingReportsResult" aria-live="polite"></pre>
+
+    <h3>紛失物一覧の取得テスト</h3>
+    <button id="getMissingReportsButton" type="button">紛失物一覧を取得</button>
+    <pre id="missingReportsResult" aria-live="polite"></pre>
+
+    <h3>管理者機能テスト</h3>
+    <p>管理者権限はDB側のRLSでも制限することを前提としています。</p>
+    <button id="checkAdminRoleButton" type="button">自分のroleを確認</button>
+    <p id="adminRoleStatus" aria-live="polite">role未確認</p>
+    <button id="adminApplicationsButton" type="button" disabled>受け取り申請一覧を取得</button>
+    <pre id="adminApplicationsResult" aria-live="polite"></pre>
+    <button id="dashboardCountsButton" type="button" disabled>ダッシュボード件数を取得</button>
+    <pre id="dashboardCountsResult" aria-live="polite"></pre>
+
+    <h4>受け取り申請の状況変更テスト</h4>
+    <form id="applicationStatusForm">
+        <p><label for="statusApplicationId">申請ID</label>
+            <input id="statusApplicationId" type="text" required></p>
+        <p><label for="nextApplicationStatus">変更先の状態</label>
+            <select id="nextApplicationStatus" required>
+                <option value="contacted">contacted（連絡済み）</option>
+                <option value="scheduled">scheduled（受け渡し予定）</option>
+            </select></p>
+        <button id="updateApplicationStatusButton" type="submit" disabled>申請の状況を変更（テスト）</button>
+    </form>
+    <p id="updateApplicationStatusResult" aria-live="polite"></p>
+    <pre id="updatedApplicationResult" aria-live="polite"></pre>
+
+    <h4>受け渡し日時の設定テスト</h4>
+    <p>受け渡し日時の設定と同時に、申請状態をscheduledに変更します。</p>
+    <form id="appointmentForm">
+        <p><label for="appointmentApplicationId">申請ID</label>
+            <input id="appointmentApplicationId" type="text" required></p>
+        <p><label for="appointmentDatetime">受け渡し日時（日本時間）</label>
+            <input id="appointmentDatetime" type="datetime-local" required></p>
+        <button id="setAppointmentButton" type="submit" disabled>受け渡し日時を設定（テスト）</button>
+    </form>
+    <p id="appointmentStatus" aria-live="polite"></p>
+    <pre id="appointmentResult" aria-live="polite"></pre>
+
+    <h4>落とし物更新テスト</h4>
+    <p>自分で用意したテストデータを指定してください。管理者権限はDB側のRLSでも制限することを前提としています。</p>
+    <form id="adminLostItemUpdateForm">
+        <p><label for="adminLostItemId">落とし物ID</label>
+            <input id="adminLostItemId" type="text" required></p>
+        <p><label for="adminLostItemName">物品名</label>
+            <input id="adminLostItemName" type="text" required></p>
+        <p><label for="adminLostItemDescription">特徴</label>
+            <textarea id="adminLostItemDescription" required></textarea></p>
+        <p><label for="adminLostItemFoundDate">拾得日時（日本時間）</label>
+            <input id="adminLostItemFoundDate" type="datetime-local" required></p>
+        <p><label for="adminLostItemFoundLocation">拾得場所</label>
+            <input id="adminLostItemFoundLocation" type="text" required></p>
+        <p><label for="adminLostItemStorage">保管場所</label>
+            <input id="adminLostItemStorage" type="text" required></p>
+        <button id="adminLostItemUpdateButton" type="submit" disabled>落とし物を更新（テスト）</button>
+    </form>
+    <p id="adminLostItemUpdateStatus" aria-live="polite"></p>
+    <h4>落とし物削除テスト</h4>
+    <form id="adminLostItemDeleteForm">
+        <p><label for="adminLostItemDeleteId">落とし物ID</label>
+            <input id="adminLostItemDeleteId" type="text" required></p>
+        <button id="adminLostItemDeleteButton" type="submit" disabled>落とし物を削除（テスト）</button>
+    </form>
+    <p id="adminLostItemDeleteStatus" aria-live="polite"></p>
+    <pre id="adminLostItemResult" aria-live="polite"></pre>
+
+    <h4>返却完了テスト</h4>
+    <p id="returnTestNote">実データの返却状態・返却日時・返却相手を記録し、申請ありの場合は対象申請をcompletedに変更します。管理者が対面で本人確認したテスト対象だけを指定してください。</p>
+    <form id="completeReturnForm" aria-describedby="returnTestNote">
+        <p><label for="returnItemId">落とし物ID</label>
+            <input id="returnItemId" type="text" required></p>
+        <p><label for="returnApplicationId">受け取り申請ID（任意）</label>
+            <input id="returnApplicationId" type="text"></p>
+        <p><label for="returnRecipientId">返却相手のユーザーID（UUID、申請なしの場合は必須）</label>
+            <input id="returnRecipientId" type="text"></p>
+        <p>申請ありの場合はDB上の申請者へ返却します。UUIDも入力した場合は申請者との一致を確認します。</p>
+        <button id="completeReturnButton" type="submit" disabled>返却完了を記録（実データ変更）</button>
+    </form>
+    <p id="completeReturnStatus" aria-live="polite"></p>
+    <pre id="completeReturnResult" aria-live="polite"></pre>
+
+    <h3>AI照合テスト</h3>
+    <p>ログイン後、テスト用の情報を入力して実行してください。AIによる参考判定です。ボタンを押した場合のみ外部APIに送信します。</p>
+    <form id="aiMatchForm">
+        <fieldset>
+            <legend>落とし物</legend>
+            <p><label for="aiLostName">物品名</label>
+                <input id="aiLostName" type="text" maxlength="100" required></p>
+            <p><label for="aiLostDescription">特徴</label>
+                <textarea id="aiLostDescription" maxlength="2000" required></textarea></p>
+            <p><label for="aiFoundLocation">拾得場所</label>
+                <input id="aiFoundLocation" type="text" maxlength="200" required></p>
+            <p><label for="aiFoundDate">拾得日時（日本時間）</label>
+                <input id="aiFoundDate" type="datetime-local" required></p>
+        </fieldset>
+        <fieldset>
+            <legend>紛失物</legend>
+            <p><label for="aiMissingName">物品名</label>
+                <input id="aiMissingName" type="text" maxlength="100" required></p>
+            <p><label for="aiMissingDescription">特徴</label>
+                <textarea id="aiMissingDescription" maxlength="2000" required></textarea></p>
+            <p><label for="aiLostLocation">紛失場所</label>
+                <input id="aiLostLocation" type="text" maxlength="200" required></p>
+            <p><label for="aiLostDate">紛失日時（日本時間）</label>
+                <input id="aiLostDate" type="datetime-local" required></p>
+        </fieldset>
+        <button id="aiMatchButton" type="submit">AI照合を実行（テスト）</button>
+    </form>
+    <pre id="aiMatchResult" aria-live="polite"></pre>
+
+    <h3>登録済みデータのAI照合テスト（管理者用）</h3>
+    <p>「自分のroleを確認」でadminを確認してから候補を取得してください。選択した1組だけを、実行ボタンを押したときにAIへ送信します。</p>
+    <button id="loadAiCandidatesButton" type="button" disabled>照合候補を取得</button>
+    <form id="dbAiMatchForm">
+        <p><label for="dbAiLostItem">保管中の落とし物</label>
+            <select id="dbAiLostItem" required disabled><option value="">候補を取得してください</option></select></p>
+        <p><label for="dbAiMissingReport">捜索中の紛失物</label>
+            <select id="dbAiMissingReport" required disabled><option value="">候補を取得してください</option></select></p>
+        <button id="dbAiMatchButton" type="submit" disabled>AI照合を実行</button>
+    </form>
+    <pre id="dbAiMatchResult" aria-live="polite"></pre>
+
+    <script type="module">
+
+        import { SUPABASE_URL, SUPABASE_KEY, supabaseClient } from "./js/supabaseClient.js";
+        import { signUp, signIn, signOut, getCurrentUser, getUserProfile } from "./js/auth.js";
+        import { getLostItems, addLostItem, getLostItemById, updateLostItem, deleteLostItem } from "./js/lostItems.js";
+        import { getMissingReports, addMissingReport, updateMissingReport, deleteMissingReport, getMyMissingReports } from "./js/missingReports.js";
+        import { createApplication, getMyApplications, getApplications, updateApplicationStatus, getApplicationById, setAppointment } from "./js/applications.js";
+        import { getDashboardCounts } from "./js/dashboard.js";
+        import { completeLostItemReturn } from "./js/returns.js";
+
+        const connectionButton = document.getElementById("checkConnectionButton");
+        const connectionResult = document.getElementById("connectionResult");
+
+        connectionButton.addEventListener("click", async () => {
+            connectionButton.disabled = true;
+            connectionResult.textContent = "確認中...";
+
+            try {
+                const response = await fetch(
+                    new URL("/auth/v1/settings", SUPABASE_URL),
+                    {
+                        method: "GET",
+                        headers: { apikey: SUPABASE_KEY },
+                        cache: "no-store"
+                    }
+                );
+
+                if (!response.ok) {
+                    const details = await response.text();
+                    throw new Error(
+                        `HTTP ${response.status} ${response.statusText}` +
+                        (details ? `\n${details}` : "")
+                    );
+                }
+
+                connectionResult.textContent =
+                    `Supabaseサーバーとの通信成功\nHTTPステータス：${response.status}`;
+            } catch (error) {
+                connectionResult.textContent =
+                    "接続確認エラー：" + (error?.message ?? String(error));
+            } finally {
+                connectionButton.disabled = false;
+            }
+        });
+
+        const button = document.getElementById("getItemsButton");
+        const result = document.getElementById("result");
+        const emailInput = document.getElementById("email");
+        const passwordInput = document.getElementById("password");
+        const authStatus = document.getElementById("authStatus");
+        const currentUserDisplay = document.getElementById("currentUser");
+        const signInButton = document.getElementById("signInButton");
+        const signOutButton = document.getElementById("signOutButton");
+        const signUpForm = document.getElementById("signUpForm");
+        const signUpNameInput = document.getElementById("signUpName");
+        const signUpEmailInput = document.getElementById("signUpEmail");
+        const signUpPasswordInput = document.getElementById("signUpPassword");
+        const signUpButton = document.getElementById("signUpButton");
+        const signUpStatus = document.getElementById("signUpStatus");
+        const missingReportsButton = document.getElementById("getMissingReportsButton");
+        const missingReportsResult = document.getElementById("missingReportsResult");
+        const missingReportForm = document.getElementById("missingReportForm");
+        const missingItemNameInput = document.getElementById("missingItemName");
+        const missingDescriptionInput = document.getElementById("missingDescription");
+        const missingLostDateInput = document.getElementById("missingLostDate");
+        const missingLostLocationInput = document.getElementById("missingLostLocation");
+        const addMissingReportButton = document.getElementById("addMissingReportButton");
+        const addMissingReportStatus = document.getElementById("addMissingReportStatus");
+        const lostItemForm = document.getElementById("lostItemForm");
+        const lostItemNameInput = document.getElementById("lostItemName");
+        const lostItemDescriptionInput = document.getElementById("lostItemDescription");
+        const lostItemFoundDateInput = document.getElementById("lostItemFoundDate");
+        const lostItemFoundLocationInput = document.getElementById("lostItemFoundLocation");
+        const addLostItemButton = document.getElementById("addLostItemButton");
+        const addLostItemStatus = document.getElementById("addLostItemStatus");
+        const applicationForm = document.getElementById("applicationForm");
+        const applicationItemIdInput = document.getElementById("applicationItemId");
+        const applicationPreferredDatetimeInput = document.getElementById("applicationPreferredDatetime");
+        const applicationMessageInput = document.getElementById("applicationMessage");
+        const createApplicationButton = document.getElementById("createApplicationButton");
+        const applicationStatus = document.getElementById("applicationStatus");
+        const getMyApplicationsButton = document.getElementById("getMyApplicationsButton");
+        const myApplicationsResult = document.getElementById("myApplicationsResult");
+
+        const checkAdminRoleButton = document.getElementById("checkAdminRoleButton");
+        const adminRoleStatus = document.getElementById("adminRoleStatus");
+        const adminApplicationsButton = document.getElementById("adminApplicationsButton");
+        const dashboardCountsButton = document.getElementById("dashboardCountsButton");
+        const adminApplicationsResult = document.getElementById("adminApplicationsResult");
+        const dashboardCountsResult = document.getElementById("dashboardCountsResult");
+        const applicationStatusForm = document.getElementById("applicationStatusForm");
+        const statusApplicationIdInput = document.getElementById("statusApplicationId");
+        const nextApplicationStatusInput = document.getElementById("nextApplicationStatus");
+        const updateApplicationStatusButton = document.getElementById("updateApplicationStatusButton");
+        const updateApplicationStatusResult = document.getElementById("updateApplicationStatusResult");
+        const updatedApplicationResult = document.getElementById("updatedApplicationResult");
+        const appointmentForm = document.getElementById("appointmentForm");
+        const appointmentApplicationIdInput = document.getElementById("appointmentApplicationId");
+        const appointmentDatetimeInput = document.getElementById("appointmentDatetime");
+        const setAppointmentButton = document.getElementById("setAppointmentButton");
+        const appointmentStatus = document.getElementById("appointmentStatus");
+        const appointmentResult = document.getElementById("appointmentResult");
+        const adminLostItemUpdateForm = document.getElementById("adminLostItemUpdateForm");
+        const adminLostItemDeleteForm = document.getElementById("adminLostItemDeleteForm");
+        const adminLostItemUpdateButton = document.getElementById("adminLostItemUpdateButton");
+        const adminLostItemDeleteButton = document.getElementById("adminLostItemDeleteButton");
+        const adminLostItemUpdateStatus = document.getElementById("adminLostItemUpdateStatus");
+        const adminLostItemDeleteStatus = document.getElementById("adminLostItemDeleteStatus");
+        const adminLostItemResult = document.getElementById("adminLostItemResult");
+        const loadAiCandidatesButton = document.getElementById("loadAiCandidatesButton");
+        const dbAiMatchForm = document.getElementById("dbAiMatchForm");
+        const dbAiLostItem = document.getElementById("dbAiLostItem");
+        const dbAiMissingReport = document.getElementById("dbAiMissingReport");
+        const dbAiMatchButton = document.getElementById("dbAiMatchButton");
+        const dbAiMatchResult = document.getElementById("dbAiMatchResult");
+        let dbAiLostCandidates = [];
+        let dbAiMissingCandidates = [];
+        let dbAiOwner = null;
+        const completeReturnForm = document.getElementById("completeReturnForm");
+        const returnItemIdInput = document.getElementById("returnItemId");
+        const returnApplicationIdInput = document.getElementById("returnApplicationId");
+        const returnRecipientIdInput = document.getElementById("returnRecipientId");
+        const completeReturnButton = document.getElementById("completeReturnButton");
+        const completeReturnStatus = document.getElementById("completeReturnStatus");
+        const completeReturnResult = document.getElementById("completeReturnResult");
+
+        function setLostItemAdminDisabled(disabled) {
+            completeReturnButton.disabled = disabled;
+            loadAiCandidatesButton.disabled = disabled;
+            dbAiLostItem.disabled = disabled || !dbAiLostCandidates.length;
+            dbAiMissingReport.disabled = disabled || !dbAiMissingCandidates.length;
+            dbAiMatchButton.disabled = disabled || !dbAiLostCandidates.length || !dbAiMissingCandidates.length;
+            adminLostItemUpdateButton.disabled = disabled;
+            adminLostItemDeleteButton.disabled = disabled;
+        }
+        let adminBusy = false;
+
+        function resetAdminAccess() {
+            completeReturnStatus.textContent = "";
+            completeReturnResult.textContent = "";
+            dbAiLostCandidates = [];
+            dbAiMissingCandidates = [];
+            dbAiOwner = null;
+            dbAiLostItem.replaceChildren(new Option("候補を取得してください", ""));
+            dbAiMissingReport.replaceChildren(new Option("候補を取得してください", ""));
+            dbAiMatchResult.textContent = "";
+            adminLostItemUpdateStatus.textContent = "";
+            adminLostItemDeleteStatus.textContent = "";
+            adminLostItemResult.textContent = "";
+            appointmentStatus.textContent = "";
+            appointmentResult.textContent = "";
+            updateApplicationStatusButton.disabled = true;
+            setAppointmentButton.disabled = true;
+            setLostItemAdminDisabled(true);
+            updateApplicationStatusResult.textContent = "";
+            updatedApplicationResult.textContent = "";
+            adminApplicationsButton.disabled = true;
+            dashboardCountsButton.disabled = true;
+            adminApplicationsResult.textContent = "";
+            dashboardCountsResult.textContent = "";
+            adminRoleStatus.textContent = "role未確認。「自分のroleを確認」を押してください";
+        }
+
+        async function verifyAdminRole() {
+            const authVersion = authViewVersion;
+            updateApplicationStatusButton.disabled = true;
+            setAppointmentButton.disabled = true;
+            setLostItemAdminDisabled(true);
+            adminApplicationsButton.disabled = true;
+            dashboardCountsButton.disabled = true;
+            const user = await getCurrentUser();
+            if (authVersion !== authViewVersion) return;
+            const profile = user ? await getUserProfile() : null;
+            if (authVersion !== authViewVersion) return;
+            const latestUser = await getCurrentUser();
+            if (authVersion !== authViewVersion) return;
+            if (!user || latestUser?.id !== user.id || profile?.user_id !== user.id) {
+                resetAdminAccess();
+                adminRoleStatus.textContent = "ログイン状態とプロフィールを確認してください";
+                return null;
+            }
+            const isAdmin = profile.role === "admin";
+            adminRoleStatus.textContent = isAdmin
+                ? "role: admin（管理者機能を利用できます）"
+                : `role: ${profile.role ?? "未設定"}（管理者機能は利用できません）`;
+            adminApplicationsButton.disabled = !isAdmin || adminBusy;
+            dashboardCountsButton.disabled = !isAdmin || adminBusy;
+            updateApplicationStatusButton.disabled = !isAdmin || adminBusy;
+            setAppointmentButton.disabled = !isAdmin || adminBusy;
+            setLostItemAdminDisabled(!isAdmin || adminBusy);
+            return isAdmin ? user.id : null;
+        }
+
+        async function runAdminTest(kind) {
+            const authVersion = authViewVersion;
+            if (adminBusy) return;
+            adminBusy = true;
+            checkAdminRoleButton.disabled = true;
+            const output = kind === "applications" ? adminApplicationsResult : dashboardCountsResult;
+            adminApplicationsResult.textContent = "";
+            dashboardCountsResult.textContent = "";
+            let allowed = false;
+            try {
+                const userId = await verifyAdminRole();
+                if (authVersion !== authViewVersion) return;
+                if (!userId) return;
+                output.textContent = "取得中...";
+                const data = kind === "applications" ? await getApplications() : await getDashboardCounts();
+                if (authVersion !== authViewVersion) return;
+                // 取得中のユーザー切り替えや権限変更時は結果を表示しない。
+                const latestAdminId = await verifyAdminRole();
+                if (authVersion !== authViewVersion) return;
+                allowed = latestAdminId === userId;
+                if (!allowed) {
+                    output.textContent = "ログイン状態または権限が変わったため表示できません";
+                    return;
+                }
+                if (kind === "applications") {
+                    const applications = data.map(({ application_id, item_id, preferred_datetime, message, status }) =>
+                        ({ application_id, item_id, preferred_datetime, message, status }));
+                    output.textContent = applications.length === 0 ? "受け取り申請はありません" : JSON.stringify(applications, null, 2);
+                } else {
+                    output.textContent = `保管中: ${data.stored}件\n受け取り申請: ${data.applications}件\n紛失物登録: ${data.missingReports}件\n返却済み: ${data.returned}件`;
+                }
+            } catch {
+                if (authVersion !== authViewVersion) return;
+                // 詳細には個人情報やトークンが含まれ得るため、画面には処理名だけ表示する。
+                output.textContent = "管理者機能の確認・取得に失敗しました。権限と接続状態を確認してください";
+            } finally {
+                allowed = allowed && authVersion === authViewVersion;
+                adminBusy = false;
+                checkAdminRoleButton.disabled = false;
+                adminApplicationsButton.disabled = !allowed;
+                dashboardCountsButton.disabled = !allowed;
+                updateApplicationStatusButton.disabled = !allowed;
+                setAppointmentButton.disabled = !allowed;
+                setLostItemAdminDisabled(!allowed);
+            }
+        }
+
+        checkAdminRoleButton.addEventListener("click", async () => {
+            const authVersion = authViewVersion;
+            if (adminBusy) return;
+            adminBusy = true;
+            checkAdminRoleButton.disabled = true;
+            resetAdminAccess();
+            let allowed = false;
+            try {
+                allowed = Boolean(await verifyAdminRole());
+                if (authVersion !== authViewVersion) return;
+            } catch {
+                if (authVersion !== authViewVersion) return;
+                adminRoleStatus.textContent = "roleの確認に失敗しました。権限と接続状態を確認してください";
+            } finally {
+                allowed = allowed && authVersion === authViewVersion;
+                adminBusy = false;
+                checkAdminRoleButton.disabled = false;
+                adminApplicationsButton.disabled = !allowed;
+                dashboardCountsButton.disabled = !allowed;
+                updateApplicationStatusButton.disabled = !allowed;
+                setAppointmentButton.disabled = !allowed;
+                setLostItemAdminDisabled(!allowed);
+            }
+        });
+        adminApplicationsButton.addEventListener("click", () => runAdminTest("applications"));
+        dashboardCountsButton.addEventListener("click", () => runAdminTest("counts"));
+
+        applicationStatusForm.addEventListener("submit", async (event) => {
+            const authVersion = authViewVersion;
+            event.preventDefault();
+            if (adminBusy || !applicationStatusForm.reportValidity()) return;
+            adminBusy = true;
+            checkAdminRoleButton.disabled = true;
+            updateApplicationStatusResult.textContent = "";
+            updatedApplicationResult.textContent = "";
+            let allowed = false;
+            let updateVerified = false;
+            try {
+                const adminId = await verifyAdminRole();
+                if (authVersion !== authViewVersion) return;
+                if (!adminId) {
+                    updateApplicationStatusResult.textContent = "管理者権限が必要です";
+                    return;
+                }
+                const applicationId = statusApplicationIdInput.value.trim();
+                const nextStatus = nextApplicationStatusInput.value;
+                if (!applicationId) throw new Error("申請IDを入力してください");
+                if (!["contacted", "scheduled"].includes(nextStatus)) {
+                    throw new Error("変更できる状態はcontactedとscheduledのみです");
+                }
+
+                updateApplicationStatusResult.textContent = "状況変更中...";
+                // .single()は0件・複数件でエラー。戻り値も確認して成功の誤表示を防ぐ。
+                const updated = await updateApplicationStatus(applicationId, nextStatus);
+                if (authVersion !== authViewVersion) return;
+                if (!updated || Array.isArray(updated) || String(updated.application_id) !== applicationId || updated.status !== nextStatus) {
+                    throw new Error("更新結果を確認できませんでした。対象が存在しない、または更新件数が0件の可能性があります");
+                }
+                updateVerified = true;
+                const application = await getApplicationById(applicationId);
+                if (authVersion !== authViewVersion) return;
+                allowed = await verifyAdminRole() === adminId;
+                if (authVersion !== authViewVersion) return;
+                if (!allowed) {
+                    updateApplicationStatusResult.textContent = "ログイン状態または権限が変わりました。更新結果は再ログイン後に確認してください";
+                    return;
+                }
+                if (!application || Array.isArray(application) || String(application.application_id) !== applicationId || application.status !== nextStatus) {
+                    throw new Error("再取得した申請の状態が変更先と一致しません。対象と現在の状態を確認してください");
+                }
+                const { application_id, item_id, preferred_datetime, message, status } = application;
+                updatedApplicationResult.textContent = JSON.stringify({ application_id, item_id, preferred_datetime, message, status }, null, 2);
+                updateApplicationStatusResult.textContent = "状況変更成功";
+            } catch (error) {
+                if (authVersion !== authViewVersion) return;
+                let message = typeof error?.message === "string" ? error.message : "不明なエラー";
+                for (const password of [passwordInput.value, signUpPasswordInput.value]) {
+                    if (password) message = message.split(password).join("[非表示]");
+                }
+                message = message
+                    .replace(/\b[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\b/g, "[非表示]")
+                    .replace(/((?:access_token|refresh_token|id_token|authorization|password)["']?\s*[:=]\s*["']?)([^\s"',}]+)/gi, "$1[非表示]")
+                    .replace(/Bearer\s+\S+/gi, "Bearer [非表示]");
+                updateApplicationStatusResult.textContent = (updateVerified
+                    ? "更新結果は返りましたが、再取得による確認に失敗しました: "
+                    : "状況変更失敗: ") + message;
+            } finally {
+                allowed = allowed && authVersion === authViewVersion;
+                adminBusy = false;
+                checkAdminRoleButton.disabled = false;
+                adminApplicationsButton.disabled = !allowed;
+                dashboardCountsButton.disabled = !allowed;
+                updateApplicationStatusButton.disabled = !allowed;
+                setAppointmentButton.disabled = !allowed;
+                setLostItemAdminDisabled(!allowed);
+            }
+        });
+
+        appointmentForm.addEventListener("submit", async (event) => {
+            const authVersion = authViewVersion;
+            event.preventDefault();
+            if (adminBusy || !appointmentForm.reportValidity()) return;
+            adminBusy = true;
+            checkAdminRoleButton.disabled = true;
+            appointmentStatus.textContent = "";
+            appointmentResult.textContent = "";
+            let allowed = false;
+            let updateVerified = false;
+            try {
+                const adminId = await verifyAdminRole();
+                if (authVersion !== authViewVersion) return;
+                if (!adminId) {
+                    appointmentStatus.textContent = "管理者権限が必要です";
+                    return;
+                }
+                const applicationId = appointmentApplicationIdInput.value.trim();
+                if (!applicationId) throw new Error("申請IDを入力してください");
+                // 入力端末のタイムゾーンによらず、日本時間としてUTCへ変換する。
+                const datetime = new Date(`${appointmentDatetimeInput.value}+09:00`);
+                if (Number.isNaN(datetime.getTime())) throw new Error("受け渡し日時を正しく入力してください");
+                const isoDatetime = datetime.toISOString();
+                const matches = (application) => application && !Array.isArray(application) &&
+                    String(application.application_id) === applicationId &&
+                    application.status === "scheduled" &&
+                    typeof application.appointment_datetime === "string" &&
+                    Date.parse(application.appointment_datetime) === datetime.getTime();
+
+                appointmentStatus.textContent = "受け渡し日時を設定中...";
+                const updated = await setAppointment(applicationId, isoDatetime);
+                if (authVersion !== authViewVersion) return;
+                if (!matches(updated)) {
+                    throw new Error("更新結果を確認できません。対象なし・更新0件、または日時・状態が不一致です");
+                }
+                updateVerified = true;
+                const application = await getApplicationById(applicationId);
+                if (authVersion !== authViewVersion) return;
+                allowed = await verifyAdminRole() === adminId;
+                if (authVersion !== authViewVersion) return;
+                if (!allowed) {
+                    appointmentStatus.textContent = "ログイン状態または権限が変わりました。設定結果は再ログイン後に確認してください";
+                    return;
+                }
+                if (!matches(application)) throw new Error("再取得した申請の日時または状態が設定内容と一致しません");
+                const { application_id, item_id, appointment_datetime, status } = application;
+                appointmentResult.textContent = JSON.stringify({
+                    application_id, item_id, appointment_datetime,
+                    "受け渡し日時（日本時間）": new Intl.DateTimeFormat("ja-JP", {
+                        timeZone: "Asia/Tokyo", dateStyle: "short", timeStyle: "short"
+                    }).format(new Date(appointment_datetime)),
+                    status
+                }, null, 2);
+                appointmentStatus.textContent = "受け渡し日時設定成功";
+            } catch (error) {
+                if (authVersion !== authViewVersion) return;
+                let message = typeof error?.message === "string" ? error.message : "不明なエラー";
+                for (const password of [passwordInput.value, signUpPasswordInput.value]) {
+                    if (password) message = message.split(password).join("[非表示]");
+                }
+                message = message
+                    .replace(/\b[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\b/g, "[非表示]")
+                    .replace(/((?:access_token|refresh_token|id_token|authorization|password)["']?\s*[:=]\s*["']?)([^\s"',}]+)/gi, "$1[非表示]")
+                    .replace(/Bearer\s+\S+/gi, "Bearer [非表示]");
+                appointmentStatus.textContent = (updateVerified
+                    ? "更新結果は返りましたが、再取得による確認に失敗しました: "
+                    : "受け渡し日時設定失敗: ") + message;
+            } finally {
+                allowed = allowed && authVersion === authViewVersion;
+                adminBusy = false;
+                checkAdminRoleButton.disabled = false;
+                adminApplicationsButton.disabled = !allowed;
+                dashboardCountsButton.disabled = !allowed;
+                updateApplicationStatusButton.disabled = !allowed;
+                setAppointmentButton.disabled = !allowed;
+                setLostItemAdminDisabled(!allowed);
+            }
+        });
+
+        async function editAdminLostItem(event, deleting) {
+            const authVersion = authViewVersion;
+            event.preventDefault();
+            const form = deleting ? adminLostItemDeleteForm : adminLostItemUpdateForm;
+            const output = deleting ? adminLostItemDeleteStatus : adminLostItemUpdateStatus;
+            const action = deleting ? "削除" : "更新";
+            if (adminBusy || !form.reportValidity()) return;
+            adminBusy = true;
+            checkAdminRoleButton.disabled = true;
+            output.textContent = "";
+            adminLostItemResult.textContent = "";
+            let allowed = false;
+            let mutationVerified = false;
+            try {
+                const adminId = await verifyAdminRole();
+                if (authVersion !== authViewVersion) return;
+                if (!adminId) {
+                    output.textContent = "管理者権限が必要です";
+                    return;
+                }
+                const itemId = document.getElementById(deleting ? "adminLostItemDeleteId" : "adminLostItemId").value.trim();
+                if (!itemId) throw new Error("落とし物IDを入力してください");
+                const matchesId = (item) => item && !Array.isArray(item) && String(item.item_id) === itemId;
+                // 更新前の返却関連情報も読み取り、操作後に変わっていないか確認する。
+                const before = await getLostItemById(itemId);
+                if (authVersion !== authViewVersion) return;
+                if (!matchesId(before)) throw new Error("対象の落とし物が存在しないか、取得できません");
+                let values;
+                if (deleting) {
+                    if (!window.confirm(`落とし物ID「${itemId}」を削除します。この操作は取り消せません。よろしいですか？`)) {
+                        output.textContent = "削除をキャンセルしました";
+                        allowed = await verifyAdminRole() === adminId;
+                        if (authVersion !== authViewVersion) return;
+                        return;
+                    }
+                } else {
+                    const itemName = document.getElementById("adminLostItemName").value.trim();
+                    const description = document.getElementById("adminLostItemDescription").value.trim();
+                    const foundLocation = document.getElementById("adminLostItemFoundLocation").value.trim();
+                    const storageLocation = document.getElementById("adminLostItemStorage").value.trim();
+                    if (!itemName || !description || !foundLocation || !storageLocation) {
+                        throw new Error("物品名・特徴・拾得場所・保管場所には空白以外の文字を入力してください");
+                    }
+                    const foundDate = new Date(`${document.getElementById("adminLostItemFoundDate").value}+09:00`);
+                    if (Number.isNaN(foundDate.getTime())) throw new Error("拾得日時を正しく入力してください");
+                    // 共通関数は任意のカラムを受け取るため、ここで更新項目を限定する。
+                    values = { item_name: itemName, description, found_date: foundDate.toISOString(),
+                        found_location: foundLocation, storage_location: storageLocation };
+                }
+                // 対象取得・確認ダイアログの間にユーザーが変わっていないか再確認する。
+                if (await verifyAdminRole() !== adminId) throw new Error("ログイン状態または管理者権限が変わりました");
+                if (authVersion !== authViewVersion) return;
+                output.textContent = `${action}中...`;
+                const changed = deleting ? await deleteLostItem(itemId) : await updateLostItem(itemId, values);
+                if (authVersion !== authViewVersion) return;
+                if (!matchesId(changed)) throw new Error("操作結果が0件、または対象IDが不一致です");
+                mutationVerified = true;
+
+                let after;
+                if (deleting) {
+                    // .single()のエラーを削除成功とみなさず、配列が0件かを確認する。
+                    const { data, error } = await supabaseClient.from("lost_items").select("item_id").eq("item_id", itemId);
+                    if (authVersion !== authViewVersion) return;
+                    if (error) throw error;
+                    if (!Array.isArray(data) || data.length !== 0) throw new Error("削除後も対象が存在するか、削除確認ができません");
+                } else {
+                    after = await getLostItemById(itemId);
+                    if (authVersion !== authViewVersion) return;
+                    const matchesValues = (item) => matchesId(item) &&
+                        item.item_name === values.item_name && item.description === values.description &&
+                        typeof item.found_date === "string" && Date.parse(item.found_date) === Date.parse(values.found_date) &&
+                        item.found_location === values.found_location && item.storage_location === values.storage_location &&
+                        item.status === before.status && item.returned_at === before.returned_at && item.returned_to === before.returned_to;
+                    if (!matchesValues(changed) || !matchesValues(after)) {
+                        throw new Error("更新内容が一致しないか、状態・返却情報に変更があります");
+                    }
+                }
+                allowed = await verifyAdminRole() === adminId;
+                if (authVersion !== authViewVersion) return;
+                if (!allowed) {
+                    output.textContent = "ログイン状態または権限が変わりました。操作結果は再ログイン後に確認してください";
+                    return;
+                }
+                if (deleting) {
+                    adminLostItemResult.textContent = `落とし物ID「${itemId}」の再取得結果: 0件`;
+                } else {
+                    const { item_id, item_name, description, found_date, found_location, storage_location, status } = after;
+                    adminLostItemResult.textContent = JSON.stringify({ item_id, item_name, description, found_date, found_location, storage_location, status }, null, 2);
+                }
+                output.textContent = `${action}成功`;
+            } catch (error) {
+                if (authVersion !== authViewVersion) return;
+                let message = typeof error?.message === "string" ? error.message : "不明なエラー";
+                for (const password of [passwordInput.value, signUpPasswordInput.value]) {
+                    if (password) message = message.split(password).join("[非表示]");
+                }
+                message = message
+                    .replace(/\b[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\b/g, "[非表示]")
+                    .replace(/((?:access_token|refresh_token|id_token|authorization|password)["']?\s*[:=]\s*["']?)([^\s"',}]+)/gi, "$1[非表示]")
+                    .replace(/Bearer\s+\S+/gi, "Bearer [非表示]");
+                output.textContent = (mutationVerified ? `${action}結果は返りましたが、反映確認に失敗しました: ` : `${action}失敗: `) + message;
+            } finally {
+                allowed = allowed && authVersion === authViewVersion;
+                adminBusy = false;
+                checkAdminRoleButton.disabled = false;
+                adminApplicationsButton.disabled = !allowed;
+                dashboardCountsButton.disabled = !allowed;
+                updateApplicationStatusButton.disabled = !allowed;
+                setAppointmentButton.disabled = !allowed;
+                setLostItemAdminDisabled(!allowed);
+            }
+        }
+        adminLostItemUpdateForm.addEventListener("submit", (event) => editAdminLostItem(event, false));
+        adminLostItemDeleteForm.addEventListener("submit", (event) => editAdminLostItem(event, true));
+
+        completeReturnForm.addEventListener("submit", async (event) => {
+            event.preventDefault();
+            const authVersion = authViewVersion;
+            if (adminBusy || !completeReturnForm.reportValidity()) return;
+            adminBusy = true;
+            checkAdminRoleButton.disabled = true;
+            completeReturnStatus.textContent = "";
+            completeReturnResult.textContent = "";
+            let allowed = false;
+            let attempted = false;
+            const messages = {
+                AUTHENTICATION_REQUIRED: "ログインし直してください。",
+                ADMIN_REQUIRED: "管理者権限が必要です。",
+                INVALID_RETURN_INPUT: "落とし物ID・申請IDはbigint範囲の整数、返却相手はUUIDで入力してください。申請なしの場合はUUIDが必須です。",
+                ITEM_ID_REQUIRED: "落とし物IDを入力してください。",
+                RECIPIENT_REQUIRED: "申請なしの場合は返却相手のUUIDが必要です。",
+                ITEM_ALREADY_RETURNED: "対象はすでに返却済みです。再取得して確認してください。",
+                ITEM_NOT_FOUND_OR_NOT_VISIBLE: "物品が存在しないか、参照権限がありません。",
+                APPLICATION_NOT_FOUND_OR_NOT_VISIBLE: "申請が存在しないか、参照権限がありません。",
+                APPLICATION_ITEM_MISMATCH: "申請と落とし物が一致しません。",
+                RECIPIENT_MISMATCH: "返却相手と申請者が一致しません。",
+                RECIPIENT_NOT_FOUND_OR_NOT_VISIBLE: "返却相手が存在しないか、参照権限がありません。",
+                STUDENT_RECIPIENT_NOT_FOUND_OR_NOT_VISIBLE: "返却相手を学生として確認できません。UUIDと権限を確認してください。",
+                APPLICATION_NOT_ACTIVE: "申請は返却完了にできる状態ではありません。",
+                APPLICATION_SELECTION_REQUIRED: "対応する申請があります。申請IDを選択してください。",
+                APPLICATION_RECIPIENT_MISSING: "申請者を確認できません。",
+                ITEM_NOT_STORED: "対象は保管中ではありません。",
+                INCONSISTENT_RETURN_FIELDS: "対象の返却情報に不整合があります。",
+                ITEM_RETURN_NOT_APPLIED: "物品の返却更新を確認できませんでした。",
+                APPLICATION_COMPLETION_NOT_APPLIED: "申請の完了更新を確認できませんでした。"
+            };
+            try {
+                const adminId = await verifyAdminRole();
+                if (authVersion !== authViewVersion) return;
+                if (!adminId) {
+                    completeReturnStatus.textContent = "管理者権限が必要です";
+                    return;
+                }
+                const itemId = returnItemIdInput.value.trim();
+                const applicationId = returnApplicationIdInput.value.trim() || null;
+                const recipientUserId = returnRecipientIdInput.value.trim() || null;
+                const validId = (id) => /^-?\d+$/.test(id) && BigInt(id) >= -9223372036854775808n && BigInt(id) <= 9223372036854775807n;
+                if (!validId(itemId) || (applicationId !== null && !validId(applicationId)) ||
+                    (applicationId === null && recipientUserId === null) ||
+                    (recipientUserId !== null && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(recipientUserId))) {
+                    throw new Error("INVALID_RETURN_INPUT");
+                }
+                const target = applicationId !== null
+                    ? `申請ID: ${applicationId}（返却相手は申請者）` + (recipientUserId ? `\n一致確認UUID: ${recipientUserId}` : "")
+                    : `申請なし\n返却相手の学生UUID: ${recipientUserId}`;
+                if (!window.confirm(`【実データ変更】\n落とし物ID: ${itemId}\n${target}\n\n対面で本人確認し、物品を返却しましたか？\n返却完了をDBに記録します。申請ありの場合は対象申請もcompletedになります。実行してよろしいですか？`)) {
+                    completeReturnStatus.textContent = "返却完了をキャンセルしました";
+                    allowed = await verifyAdminRole() === adminId;
+                    return;
+                }
+                // 確認ダイアログ中のアカウント変更も、実データ変更の前に検出する。
+                const latestAdminId = await verifyAdminRole();
+                if (authVersion !== authViewVersion) return;
+                if (latestAdminId !== adminId) {
+                    completeReturnStatus.textContent = "管理者のログイン状態が変わったため実行しませんでした";
+                    return;
+                }
+                completeReturnStatus.textContent = "返却完了を記録中...";
+                attempted = true;
+                const result = await completeLostItemReturn(itemId, { applicationId, recipientUserId });
+                if (authVersion !== authViewVersion) return;
+                allowed = await verifyAdminRole() === adminId;
+                if (authVersion !== authViewVersion) return;
+                if (!allowed) {
+                    completeReturnStatus.textContent = "権限が変わりました。返却結果は再ログイン後に確認してください";
+                    return;
+                }
+                const { item_id, status, returned_at, returned_to, application_id, application_status } = result;
+                completeReturnResult.textContent = JSON.stringify({ item_id, status, returned_at, returned_to, application_id, application_status }, null, 2);
+                completeReturnStatus.textContent = "返却完了成功";
+                completeReturnForm.reset();
+            } catch (error) {
+                if (authVersion !== authViewVersion) return;
+                const code = typeof error?.message === "string" ? error.message : "";
+                const description = Object.hasOwn(messages, code) ? messages[code] : "返却結果を確認できませんでした。権限・接続を確認してください。";
+                completeReturnStatus.textContent = "返却完了失敗: " + description +
+                    (attempted ? " 対象を再取得して現在の状態を確認し、自動再試行しないでください。" : "");
+            } finally {
+                allowed = allowed && authVersion === authViewVersion;
+                adminBusy = false;
+                checkAdminRoleButton.disabled = false;
+                adminApplicationsButton.disabled = !allowed;
+                dashboardCountsButton.disabled = !allowed;
+                updateApplicationStatusButton.disabled = !allowed;
+                setAppointmentButton.disabled = !allowed;
+                setLostItemAdminDisabled(!allowed);
+            }
+        });
+
+        const aiMatchForm = document.getElementById("aiMatchForm");
+        const aiMatchButton = document.getElementById("aiMatchButton");
+        const aiMatchResult = document.getElementById("aiMatchResult");
+        const aiErrorMessages = {
+            INVALID_INPUT: "入力項目・文字数・日時の形式を確認してください。",
+            UNAUTHORIZED: "認証に失敗しました。ログインし直してください。",
+            AUTH_UNAVAILABLE: "認証サービスに接続できませんでした。",
+            AI_DISABLED: "AI照合は停止中です。Edge FunctionのGEMINI_MATCHING_ENABLED=trueの設定が必要です。",
+            SERVER_CONFIG_ERROR: "Edge Functionの認証・AI照合設定を確認してください。",
+            AI_UNAVAILABLE: "AIサービスへの通信が失敗またはタイムアウトしました。",
+            AI_RATE_LIMITED: "AIサービスの利用上限に達しました。時間をおいて手動で確認してください。",
+            AI_REQUEST_FAILED: "AIサービスがエラーを返しました。",
+            INVALID_AI_RESPONSE: "AIの判定形式が不正です。",
+            INTERNAL_ERROR: "照合処理でエラーが発生しました。",
+            METHOD_NOT_ALLOWED: "Edge Functionがリクエスト方式を受け付けませんでした。",
+            UNSUPPORTED_MEDIA_TYPE: "Edge Functionがリクエスト形式を受け付けませんでした。"
+        };
+
+        aiMatchForm.addEventListener("submit", async (event) => {
+            const authVersion = authViewVersion;
+            event.preventDefault();
+            if (aiMatchButton.disabled || !aiMatchForm.reportValidity()) return;
+            aiMatchButton.disabled = true;
+            aiMatchResult.textContent = "照合中...";
+            let httpStatus = "取得できません（未送信または通信エラー）";
+            try {
+                const user = await getCurrentUser();
+                if (authVersion !== authViewVersion) return;
+                if (!user?.id) {
+                    aiMatchResult.textContent = "ログインしてください（AI照合は未実行）";
+                    return;
+                }
+                const readText = (id, limit) => {
+                    const value = document.getElementById(id).value.trim();
+                    if (!value || value.length > limit) throw new Error("INVALID_INPUT");
+                    return value;
+                };
+                const readDate = (id) => {
+                    const value = document.getElementById(id).value;
+                    const date = new Date(`${value}+09:00`);
+                    if (!Number.isFinite(date.getTime())) throw new Error("INVALID_INPUT");
+                    return date.toISOString();
+                };
+                const body = {
+                    lost_item: {
+                        item_name: readText("aiLostName", 100),
+                        description: readText("aiLostDescription", 2000),
+                        found_location: readText("aiFoundLocation", 200),
+                        found_date: readDate("aiFoundDate")
+                    },
+                    missing_report: {
+                        item_name: readText("aiMissingName", 100),
+                        description: readText("aiMissingDescription", 2000),
+                        lost_location: readText("aiLostLocation", 200),
+                        lost_date: readDate("aiLostDate")
+                    }
+                };
+                if (new TextEncoder().encode(JSON.stringify(body)).length > 16 * 1024) throw new Error("INVALID_INPUT");
+                // 認証ヘッダーは共通クライアントに任せ、キー・トークンは取得も表示もしない。
+                // 自動実行・自動再試行はしない。
+                const { data, error, response } = await supabaseClient.functions.invoke("match-items", { body });
+                if (authVersion !== authViewVersion) return;
+                const errorResponse = error?.context;
+                const status = response?.status ?? (errorResponse instanceof Response ? errorResponse.status : undefined);
+                if (Number.isInteger(status) && status >= 100 && status <= 599) httpStatus = String(status);
+                if (error) {
+                    let code;
+                    if (errorResponse instanceof Response) {
+                        try {
+                            const payload = await errorResponse.clone().json();
+                            if (authVersion !== authViewVersion) return;
+                            if (typeof payload?.error === "string" && Object.hasOwn(aiErrorMessages, payload.error)) code = payload.error;
+                        } catch { /* 生の本文・例外は表示しない。 */ }
+                    }
+                    aiMatchResult.textContent = `HTTPステータス: ${httpStatus}\nエラー: ${code ? aiErrorMessages[code] : "照合に失敗しました。接続・ログイン状態とEdge Functionの設定を確認してください。"}`;
+                    return;
+                }
+                if (!data || !["high", "medium", "low"].includes(data.match_level) ||
+                    typeof data.reason !== "string" || !data.reason.trim() || data.reason.length > 1000) {
+                    throw new Error("INVALID_AI_RESPONSE");
+                }
+                const latestUser = await getCurrentUser();
+                if (authVersion !== authViewVersion) return;
+                if (latestUser?.id !== user.id) {
+                    aiMatchResult.textContent = "ログイン状態が変わったため結果を表示できません。自動再実行はしません。";
+                    return;
+                }
+                let reason = data.reason.trim();
+                for (const password of [passwordInput.value, signUpPasswordInput.value]) {
+                    if (password) reason = reason.split(password).join("[非表示]");
+                }
+                reason = reason
+                    .replace(/\b[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\b/g, "[非表示]")
+                    .replace(/AIza[A-Za-z0-9_-]+/g, "[非表示]")
+                    .replace(/((?:access_token|refresh_token|id_token|authorization|password)["']?\s*[:=]\s*["']?)([^\s"',}]+)/gi, "$1[非表示]")
+                    .replace(/Bearer\s+\S+/gi, "Bearer [非表示]");
+                aiMatchResult.textContent = `一致度: ${data.match_level}\n判定理由: ${reason}`;
+            } catch (error) {
+                if (authVersion !== authViewVersion) return;
+                const code = typeof error?.message === "string" ? error.message : "";
+                aiMatchResult.textContent = `HTTPステータス: ${httpStatus}\nエラー: ${Object.hasOwn(aiErrorMessages, code) ? aiErrorMessages[code] : "照合の準備または通信に失敗しました。接続・ログイン状態を確認してください。"}`;
+            } finally {
+                aiMatchButton.disabled = false;
+            }
+        });
+
+        function safeDbAiText(value) {
+            let text = String(value);
+            for (const password of [passwordInput.value, signUpPasswordInput.value]) {
+                if (password) text = text.split(password).join("[非表示]");
+            }
+            return text
+                .replace(/\b[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\b/g, "[非表示]")
+                .replace(/AIza[A-Za-z0-9_-]+/g, "[非表示]")
+                .replace(/((?:access_token|refresh_token|id_token|authorization|password)["']?\s*[:=]\s*["']?)([^\s"',}]+)/gi, "$1[非表示]")
+                .replace(/Bearer\s+\S+/gi, "Bearer [非表示]");
+        }
+
+        // DB行全体を保存・送信せず、照合に必要な4項目だけを取り出す。
+        function dbAiItem(row, locationKey, dateKey) {
+            const item = {};
+            for (const [key, limit] of [["item_name", 100], ["description", 2000], [locationKey, 200]]) {
+                if (typeof row[key] !== "string" || !row[key].trim() || row[key].trim().length > limit) {
+                    throw new Error("INVALID_INPUT");
+                }
+                item[key] = row[key].trim();
+            }
+            const date = row[dateKey];
+            // DBのタイムゾーン付き日時を扱い、端末のタイムゾーンによる解釈を避ける。
+            if (typeof date !== "string" || !/(?:Z|[+-]\d{2}:\d{2})$/i.test(date) || !Number.isFinite(Date.parse(date))) {
+                throw new Error("INVALID_INPUT");
+            }
+            item[dateKey] = new Date(date).toISOString();
+            return item;
+        }
+
+        async function runDbAiTest(comparing) {
+            const authVersion = authViewVersion;
+            if (adminBusy) return;
+            if (comparing && !dbAiMatchForm.reportValidity()) return;
+            adminBusy = true;
+            checkAdminRoleButton.disabled = true;
+            dbAiMatchResult.textContent = "確認中...";
+            let allowed = false;
+            let httpStatus = "取得できません（未送信または通信エラー）";
+            try {
+                const adminId = await verifyAdminRole();
+                if (authVersion !== authViewVersion) return;
+                if (!adminId) {
+                    dbAiMatchResult.textContent = "管理者権限が必要です";
+                    return;
+                }
+                if (!comparing) {
+                    dbAiLostCandidates = [];
+                    dbAiMissingCandidates = [];
+                    dbAiOwner = null;
+                    dbAiLostItem.replaceChildren(new Option("取得中...", ""));
+                    dbAiMissingReport.replaceChildren(new Option("取得中...", ""));
+                    const [lostItems, missingReports] = await Promise.all([getLostItems(), getMissingReports()]);
+                    if (authVersion !== authViewVersion) return;
+                    allowed = await verifyAdminRole() === adminId;
+                    if (authVersion !== authViewVersion) return;
+                    if (!allowed) throw new Error("ADMIN_CHANGED");
+                    // リストにはIDと物品名のみ表示。氏名・メール・登録者IDは取り込まない。
+                    dbAiLostCandidates = lostItems.filter((row) => row.status === "stored").map((row) => ({
+                        id: String(row.item_id), item_name: row.item_name, description: row.description,
+                        found_location: row.found_location, found_date: row.found_date
+                    }));
+                    dbAiMissingCandidates = missingReports.filter((row) => row.status === "searching").map((row) => ({
+                        id: String(row.report_id), item_name: row.item_name, description: row.description,
+                        lost_location: row.lost_location, lost_date: row.lost_date
+                    }));
+                    dbAiOwner = adminId;
+                    const fill = (select, candidates) => select.replaceChildren(
+                        new Option(candidates.length ? "選択してください" : "対象データはありません", ""),
+                        ...candidates.map((row, index) => new Option(safeDbAiText(`${row.id}: ${row.item_name ?? "物品名未設定"}`), String(index)))
+                    );
+                    fill(dbAiLostItem, dbAiLostCandidates);
+                    fill(dbAiMissingReport, dbAiMissingCandidates);
+                    dbAiMatchResult.textContent = `保管中: ${dbAiLostCandidates.length}件、捜索中: ${dbAiMissingCandidates.length}件。` +
+                        (dbAiLostCandidates.length && dbAiMissingCandidates.length ? "1組を選択して実行してください。" : "照合には両方のデータが必要です。");
+                    return;
+                }
+                if (dbAiOwner !== adminId || dbAiLostItem.value === "" || dbAiMissingReport.value === "") throw new Error("SELECT_PAIR");
+                const lost = dbAiLostCandidates[Number(dbAiLostItem.value)];
+                const missing = dbAiMissingCandidates[Number(dbAiMissingReport.value)];
+                if (!lost || !missing) throw new Error("SELECT_PAIR");
+                const body = { lost_item: dbAiItem(lost, "found_location", "found_date"),
+                    missing_report: dbAiItem(missing, "lost_location", "lost_date") };
+                if (new TextEncoder().encode(JSON.stringify(body)).length > 16 * 1024) throw new Error("INVALID_INPUT");
+                dbAiMatchResult.textContent = "AI照合中...";
+                // 選択した1組のみ。自動照合・一括照合・自動再試行はしない。
+                const { data, error, response } = await supabaseClient.functions.invoke("match-items", { body });
+                if (authVersion !== authViewVersion) return;
+                const errorResponse = error?.context;
+                const status = response?.status ?? (errorResponse instanceof Response ? errorResponse.status : undefined);
+                if (Number.isInteger(status) && status >= 100 && status <= 599) httpStatus = String(status);
+                if (error) {
+                    let code;
+                    if (errorResponse instanceof Response) {
+                        try {
+                            const payload = await errorResponse.clone().json();
+                            if (authVersion !== authViewVersion) return;
+                            if (typeof payload?.error === "string" && Object.hasOwn(aiErrorMessages, payload.error)) code = payload.error;
+                        } catch { /* エラー本文・トークンを表示しない。 */ }
+                    }
+                    dbAiMatchResult.textContent = `HTTPステータス: ${httpStatus}\nエラー: ${code ? aiErrorMessages[code] : "照合に失敗しました。接続・認証・Edge Function設定を確認してください。"}`;
+                    return;
+                }
+                if (!data || !["high", "medium", "low"].includes(data.match_level) || typeof data.reason !== "string" || !data.reason.trim() || data.reason.length > 1000) throw new Error("INVALID_AI_RESPONSE");
+                allowed = await verifyAdminRole() === adminId;
+                if (authVersion !== authViewVersion) return;
+                if (!allowed) throw new Error("ADMIN_CHANGED");
+                dbAiMatchResult.textContent = `一致度: ${data.match_level}\n判定理由: ${safeDbAiText(data.reason.trim())}`;
+            } catch (error) {
+                if (authVersion !== authViewVersion) return;
+                const code = error?.message;
+                const message = code === "ADMIN_CHANGED" ? "ログイン状態または管理者権限が変わりました。roleと候補を再確認してください。"
+                    : code === "SELECT_PAIR" ? "候補を再取得し、落とし物と紛失物を1件ずつ選択してください。"
+                    : typeof code === "string" && Object.hasOwn(aiErrorMessages, code) ? aiErrorMessages[code]
+                    : "データの取得または照合に失敗しました。権限・接続状態を確認してください。";
+                dbAiMatchResult.textContent = `HTTPステータス: ${httpStatus}\nエラー: ${message}`;
+            } finally {
+                allowed = allowed && authVersion === authViewVersion;
+                adminBusy = false;
+                checkAdminRoleButton.disabled = false;
+                adminApplicationsButton.disabled = !allowed;
+                dashboardCountsButton.disabled = !allowed;
+                updateApplicationStatusButton.disabled = !allowed;
+                setAppointmentButton.disabled = !allowed;
+                setLostItemAdminDisabled(!allowed);
+            }
+        }
+        loadAiCandidatesButton.addEventListener("click", () => runDbAiTest(false));
+        dbAiMatchForm.addEventListener("submit", (event) => {
+            event.preventDefault();
+            return runDbAiTest(true);
+        });
+
+        let currentUser = null;
+        let authViewVersion = 0;
+
+        function clearUserDisplay() {
+            // 一覧・詳細・操作結果・AI結果と入力中の情報を、アカウント間で引き継がない。
+            for (const element of document.querySelectorAll(
+                "pre:not(#connectionResult), p[aria-live]:not(#authStatus):not(#currentUser):not(#adminRoleStatus)"
+            )) element.textContent = "";
+            for (const form of document.querySelectorAll("form")) form.reset();
+            emailInput.value = "";
+            passwordInput.value = "";
+            authStatus.textContent = "";
+            // DBから取得した照合候補と、その所有ユーザーもここで破棄する。
+            resetAdminAccess();
+        }
+
+        function updateAuthDisplay(user) {
+            if (!user || currentUser?.id !== user?.id) {
+                authViewVersion++;
+                clearUserDisplay();
+            }
+            currentUser = user;
+            currentUserDisplay.textContent = user
+                ? `ログイン中のユーザー: ${user.email ?? "メールアドレス未設定"}`
+                : "未ログインです";
+        }
+
+        try {
+            updateAuthDisplay(await getCurrentUser());
+            authStatus.textContent = "";
+        } catch {
+            updateAuthDisplay(null);
+            authStatus.textContent = "ログイン状態を確認できませんでした";
+        }
+
+        signUpForm.addEventListener("submit", async (event) => {
+            event.preventDefault();
+            if (signUpButton.disabled) return;
+
+            signUpButton.disabled = true;
+            signUpStatus.textContent = "新規登録中...";
+            const password = signUpPasswordInput.value;
+
+            try {
+                const data = await signUp(
+                    signUpNameInput.value.trim(),
+                    signUpEmailInput.value.trim(),
+                    password
+                );
+
+                if (data.session === null) {
+                    signUpStatus.textContent = "確認メールを送信しました。メール認証後にログインしてください";
+                } else {
+                    updateAuthDisplay(data.user);
+                    authStatus.textContent = "ログイン成功";
+                    signUpStatus.textContent = "新規登録に成功しました";
+                }
+            } catch (error) {
+                // エラーオブジェクトやセッション全体は表示・ログ出力しない。
+                let message = typeof error?.message === "string" ? error.message : "不明なエラー";
+                if (password) message = message.split(password).join("[非表示]");
+                message = message
+                    .replace(/\b[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\b/g, "[非表示]")
+                    .replace(/((?:access_token|refresh_token|id_token|authorization|password)["']?\s*[:=]\s*["']?)([^\s"',}]+)/gi, "$1[非表示]")
+                    .replace(/Bearer\s+\S+/gi, "Bearer [非表示]");
+                signUpStatus.textContent = "新規登録に失敗しました: " + message;
+            } finally {
+                signUpPasswordInput.value = "";
+                signUpButton.disabled = false;
+            }
+        });
+
+        signInButton.addEventListener("click", async () => {
+            authStatus.textContent = "ログイン中...";
+            try {
+                const data = await signIn(emailInput.value, passwordInput.value);
+                updateAuthDisplay(data.user ?? await getCurrentUser());
+                authStatus.textContent = "ログイン成功";
+                passwordInput.value = "";
+            } catch (error) {
+                authStatus.textContent = "ログインに失敗しました: " + (error?.message ?? "不明なエラー");
+            }
+        });
+
+        signOutButton.addEventListener("click", async () => {
+            if (signOutButton.disabled) return;
+            signOutButton.disabled = true;
+            authStatus.textContent = "ログアウト中...";
+            try {
+                await signOut();
+                updateAuthDisplay(null);
+                authStatus.textContent = "ログアウトしました";
+            } catch (error) {
+                authStatus.textContent = "ログアウトに失敗しました: " + (error?.message ?? "不明なエラー");
+            } finally {
+                signOutButton.disabled = false;
+            }
+        });
+
+        getMyApplicationsButton.addEventListener("click", async () => {
+            const authVersion = authViewVersion;
+            if (getMyApplicationsButton.disabled) return;
+            getMyApplicationsButton.disabled = true;
+            myApplicationsResult.textContent = "取得中...";
+            try {
+                const user = await getCurrentUser();
+                if (authVersion !== authViewVersion) return;
+                updateAuthDisplay(user);
+                if (authVersion !== authViewVersion) return;
+                if (!user?.id) {
+                    myApplicationsResult.textContent = "ログインしてください";
+                    return;
+                }
+
+                // 引数不要。共通関数が認証中のuser_idで絞り込んだ配列を返す。
+                const applications = await getMyApplications();
+                if (authVersion !== authViewVersion) return;
+                // 取得中にログアウト・ユーザー切り替えがあった場合は表示しない。
+                const latestUser = await getCurrentUser();
+                if (authVersion !== authViewVersion) return;
+                updateAuthDisplay(latestUser);
+                if (authVersion !== authViewVersion) return;
+                if (latestUser?.id !== user.id) {
+                    myApplicationsResult.textContent = "ログイン状態が変わりました。再度取得してください";
+                    return;
+                }
+
+                // 表示に必要な項目だけ選び、認証情報やユーザー情報を展開しない。
+                const displayApplications = applications.map((application) => ({
+                    application_id: application.application_id,
+                    item_id: application.item_id,
+                    preferred_datetime: application.preferred_datetime,
+                    appointment_datetime: application.appointment_datetime,
+                    message: application.message,
+                    status: application.status,
+                    created_at: application.created_at,
+                    updated_at: application.updated_at
+                }));
+                myApplicationsResult.textContent = displayApplications.length === 0
+                    ? "受け取り申請はありません"
+                    : JSON.stringify(displayApplications, null, 2);
+            } catch (error) {
+                if (authVersion !== authViewVersion) return;
+                let message = typeof error?.message === "string" ? error.message : "不明なエラー";
+                for (const password of [passwordInput.value, signUpPasswordInput.value]) {
+                    if (password) message = message.split(password).join("[非表示]");
+                }
+                message = message
+                    .replace(/\b[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\b/g, "[非表示]")
+                    .replace(/((?:access_token|refresh_token|id_token|authorization|password)["']?\s*[:=]\s*["']?)([^\s"',}]+)/gi, "$1[非表示]")
+                    .replace(/Bearer\s+\S+/gi, "Bearer [非表示]");
+                myApplicationsResult.textContent = "受け取り申請一覧の取得に失敗しました: " + message;
+            } finally {
+                getMyApplicationsButton.disabled = false;
+            }
+        });
+
+        applicationForm.addEventListener("submit", async (event) => {
+            const authVersion = authViewVersion;
+            event.preventDefault();
+            if (createApplicationButton.disabled || !applicationForm.reportValidity()) return;
+
+            createApplicationButton.disabled = true;
+            applicationStatus.textContent = "申請中...";
+            try {
+                const user = await getCurrentUser();
+                if (authVersion !== authViewVersion) return;
+                updateAuthDisplay(user);
+                if (authVersion !== authViewVersion) return;
+                if (!user?.id) {
+                    applicationStatus.textContent = "ログインしてください";
+                    return;
+                }
+
+                const itemId = applicationItemIdInput.value.trim();
+                const message = applicationMessageInput.value.trim();
+                if (!itemId || !message) {
+                    throw new Error("対象の落とし物ID・申請内容には空白以外の文字を入力してください");
+                }
+                const preferredDatetime = new Date(`${applicationPreferredDatetimeInput.value}+09:00`);
+                if (Number.isNaN(preferredDatetime.getTime())) {
+                    throw new Error("受け取り希望日時を正しく入力してください");
+                }
+
+                // 共通関数が認証中のuser_idとpendingを設定し、対象がstoredか確認する。
+                await createApplication({
+                    item_id: itemId,
+                    preferred_datetime: preferredDatetime.toISOString(),
+                    message: `【テスト】${message}`
+                });
+                if (authVersion !== authViewVersion) return;
+                applicationStatus.textContent = "申請成功";
+                applicationForm.reset();
+            } catch (error) {
+                if (authVersion !== authViewVersion) return;
+                applicationStatus.textContent = "申請失敗: " +
+                    (typeof error?.message === "string" ? error.message : "不明なエラー");
+            } finally {
+                createApplicationButton.disabled = false;
+            }
+        });
+
+        lostItemForm.addEventListener("submit", async (event) => {
+            const authVersion = authViewVersion;
+            event.preventDefault();
+            if (addLostItemButton.disabled || !lostItemForm.reportValidity()) return;
+
+            addLostItemButton.disabled = true;
+            addLostItemStatus.textContent = "登録中...";
+            try {
+                const user = await getCurrentUser();
+                if (authVersion !== authViewVersion) return;
+                updateAuthDisplay(user);
+                if (authVersion !== authViewVersion) return;
+                if (!user?.id) {
+                    addLostItemStatus.textContent = "ログインしてください";
+                    return;
+                }
+
+                const itemName = lostItemNameInput.value.trim();
+                const description = lostItemDescriptionInput.value.trim();
+                const foundLocation = lostItemFoundLocationInput.value.trim();
+                if (!itemName || !description || !foundLocation) {
+                    throw new Error("物品名・特徴・拾得場所には空白以外の文字を入力してください");
+                }
+                const foundDate = new Date(`${lostItemFoundDateInput.value}+09:00`);
+                if (Number.isNaN(foundDate.getTime())) {
+                    throw new Error("拾得日時を正しく入力してください");
+                }
+
+                // 登録者は認証済みユーザーから取得し、返却情報は渡さない。
+                await addLostItem({
+                    item_name: `【テスト】${itemName}`,
+                    description,
+                    found_date: foundDate.toISOString(),
+                    found_location: foundLocation,
+                    registered_by: user.id,
+                    status: "stored"
+                });
+                if (authVersion !== authViewVersion) return;
+                addLostItemStatus.textContent = "登録成功";
+                lostItemForm.reset();
+            } catch (error) {
+                if (authVersion !== authViewVersion) return;
+                addLostItemStatus.textContent = "登録失敗: " +
+                    (typeof error?.message === "string" ? error.message : "不明なエラー");
+            } finally {
+                addLostItemButton.disabled = false;
+            }
+        });
+
+        missingReportForm.addEventListener("submit", async (event) => {
+            const authVersion = authViewVersion;
+            event.preventDefault();
+            if (addMissingReportButton.disabled || !missingReportForm.reportValidity()) return;
+
+            addMissingReportButton.disabled = true;
+            addMissingReportStatus.textContent = "登録中...";
+            try {
+                const user = await getCurrentUser();
+                if (authVersion !== authViewVersion) return;
+                updateAuthDisplay(user);
+                if (authVersion !== authViewVersion) return;
+                if (!user) {
+                    addMissingReportStatus.textContent = "ログインしてください";
+                    return;
+                }
+
+                const itemName = missingItemNameInput.value.trim();
+                const description = missingDescriptionInput.value.trim();
+                const lostLocation = missingLostLocationInput.value.trim();
+                if (!itemName || !description || !lostLocation) {
+                    throw new Error("物品名・特徴・紛失場所には空白以外の文字を入力してください");
+                }
+                const lostDate = new Date(`${missingLostDateInput.value}+09:00`);
+                if (Number.isNaN(lostDate.getTime())) {
+                    throw new Error("紛失日時を正しく入力してください");
+                }
+
+                // user_idとstatusは共通関数が設定するため、入力項目だけ渡す。
+                await addMissingReport({
+                    item_name: `【テスト】${itemName}`,
+                    description,
+                    lost_date: lostDate.toISOString(),
+                    lost_location: lostLocation
+                });
+                if (authVersion !== authViewVersion) return;
+                addMissingReportStatus.textContent = "登録成功";
+                missingReportForm.reset();
+            } catch (error) {
+                if (authVersion !== authViewVersion) return;
+                addMissingReportStatus.textContent = "登録失敗: " +
+                    (typeof error?.message === "string" ? error.message : "不明なエラー");
+            } finally {
+                addMissingReportButton.disabled = false;
+            }
+        });
+
+        const updateReportForm = document.getElementById("updateMissingReportForm");
+        const deleteReportForm = document.getElementById("deleteMissingReportForm");
+        const updateReportButton = document.getElementById("updateMissingReportButton");
+        const deleteReportButton = document.getElementById("deleteMissingReportButton");
+        const editedReportsResult = document.getElementById("editedMissingReportsResult");
+
+        async function editMissingReport(event, deleting) {
+            const authVersion = authViewVersion;
+            event.preventDefault();
+            const form = deleting ? deleteReportForm : updateReportForm;
+            const status = document.getElementById(deleting ? "deleteMissingReportStatus" : "updateMissingReportStatus");
+            const action = deleting ? "削除" : "更新";
+            if (updateReportButton.disabled || deleteReportButton.disabled || !form.reportValidity()) return;
+            updateReportButton.disabled = true;
+            deleteReportButton.disabled = true;
+            status.textContent = `${action}中...`;
+            editedReportsResult.textContent = "";
+            try {
+                const user = await getCurrentUser();
+                if (authVersion !== authViewVersion) return;
+                updateAuthDisplay(user);
+                if (authVersion !== authViewVersion) return;
+                if (!user?.id) {
+                    status.textContent = "ログインしてください";
+                    return;
+                }
+                const reportId = document.getElementById(deleting ? "deleteReportId" : "updateReportId").value.trim();
+                if (!reportId) throw new Error("対象の紛失物IDを入力してください");
+
+                if (deleting) {
+                    if (!window.confirm(`紛失物ID「${reportId}」を削除します。この操作は取り消せません。よろしいですか？`)) {
+                        status.textContent = "削除をキャンセルしました";
+                        return;
+                    }
+                    await deleteMissingReport(reportId);
+                    if (authVersion !== authViewVersion) return;
+                } else {
+                    const itemName = document.getElementById("updateReportName").value.trim();
+                    const description = document.getElementById("updateReportDescription").value.trim();
+                    const lostLocation = document.getElementById("updateReportLocation").value.trim();
+                    if (!itemName || !description || !lostLocation) {
+                        throw new Error("物品名・特徴・紛失場所には空白以外の文字を入力してください");
+                    }
+                    const lostDate = new Date(`${document.getElementById("updateReportDate").value}+09:00`);
+                    if (Number.isNaN(lostDate.getTime())) throw new Error("紛失日時を正しく入力してください");
+                    // 所有者の絞り込みは共通関数とDB側RLSで実施。所有者・状態・画像は更新しない。
+                    await updateMissingReport(reportId, {
+                        item_name: itemName,
+                        description,
+                        lost_date: lostDate.toISOString(),
+                        lost_location: lostLocation
+                    });
+                    if (authVersion !== authViewVersion) return;
+                }
+                status.textContent = `${action}成功`;
+                editedReportsResult.textContent = "自分の紛失物一覧を再取得中...";
+                try {
+                    const reports = await getMyMissingReports();
+                    if (authVersion !== authViewVersion) return;
+                    const latestUser = await getCurrentUser();
+                    if (authVersion !== authViewVersion) return;
+                    if (latestUser?.id !== user.id) {
+                        editedReportsResult.textContent = "ログイン状態が変わったため一覧を表示できません";
+                        return;
+                    }
+                    editedReportsResult.textContent = reports.length === 0
+                        ? "登録された紛失物はありません"
+                        : JSON.stringify(reports, null, 2);
+                } catch (error) {
+                    if (authVersion !== authViewVersion) return;
+                    editedReportsResult.textContent = "操作は成功しましたが、一覧の再取得に失敗しました: " +
+                        (typeof error?.message === "string" ? error.message : "不明なエラー");
+                }
+            } catch (error) {
+                if (authVersion !== authViewVersion) return;
+                status.textContent = `${action}失敗: ` +
+                    (typeof error?.message === "string" ? error.message : "不明なエラー");
+            } finally {
+                updateReportButton.disabled = false;
+                deleteReportButton.disabled = false;
+            }
+        }
+
+        updateReportForm.addEventListener("submit", (event) => editMissingReport(event, false));
+        deleteReportForm.addEventListener("submit", (event) => editMissingReport(event, true));
+
+        missingReportsButton.addEventListener("click", async () => {
+            const authVersion = authViewVersion;
+            if (missingReportsButton.disabled) return;
+            missingReportsButton.disabled = true;
+            missingReportsResult.textContent = "取得中...";
+
+            try {
+                // セッションが切れていないか、取得の直前に確認する。
+                const user = await getCurrentUser();
+                if (authVersion !== authViewVersion) return;
+                updateAuthDisplay(user);
+                if (authVersion !== authViewVersion) return;
+                if (!user) {
+                    missingReportsResult.textContent = "ログインしてください";
+                    return;
+                }
+
+                const reports = await getMissingReports();
+                if (authVersion !== authViewVersion) return;
+                missingReportsResult.textContent = reports.length === 0
+                    ? "登録された紛失物はありません"
+                    : JSON.stringify(reports, null, 2);
+            } catch (error) {
+                if (authVersion !== authViewVersion) return;
+                missingReportsResult.textContent = "紛失物一覧の取得に失敗しました: " +
+                    (typeof error?.message === "string" ? error.message : "不明なエラー");
+            } finally {
+                missingReportsButton.disabled = false;
+            }
+        });
+
+        button.addEventListener("click", async () => {
+            const authVersion = authViewVersion;
+
+            if (!currentUser) {
+                result.textContent = "ログインしてください";
+                return;
+            }
+
+            result.textContent = "取得中...";
+
+            try {
+
+                const items = await getLostItems();
+                if (authVersion !== authViewVersion) return;
+
+                result.textContent = JSON.stringify(
+                    items,
+                    null,
+                    2
+                );
+
+            } catch (error) {
+                if (authVersion !== authViewVersion) return;
+
+                result.textContent =
+                    "エラーが発生しました：" + error.message;
+
+            }
+
+        });
+
+        // 別タブでのログアウト・アカウント変更も同じ表示リセットを通す。
+        // コールバック内ではAuthへの非同期問い合わせを行わない。
+        supabaseClient.auth.onAuthStateChange((_event, session) => {
+            updateAuthDisplay(session?.user ?? null);
+        });
+
+    </script>
+
+</body>
+</html>
