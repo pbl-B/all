@@ -1,8 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+const editorCode = await readFile(new URL("../public/js/admin-item-editor.js", import.meta.url));
+const editorUrl = `data:text/javascript;base64,${editorCode.toString("base64")}`;
 const source = await readFile(new URL("../public/js/admin-items-list.js", import.meta.url));
-const { mountAdminItemsList } = await import(`data:text/javascript;base64,${source.toString("base64")}`);
+const { mountAdminItemsList } = await import(`data:text/javascript;base64,${Buffer.from(source.toString().replace("./admin-item-editor.js", editorUrl)).toString("base64")}`);
 function element() {
     const handlers = new Map();
     return {

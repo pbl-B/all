@@ -3,8 +3,10 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import vm from "node:vm";
 
+const editorCode = await readFile(new URL("../public/js/admin-item-editor.js", import.meta.url));
+const editorUrl = `data:text/javascript;base64,${editorCode.toString("base64")}`;
 const sourceModule = await readFile(new URL("../public/js/admin-items-list.js", import.meta.url));
-const { mountAdminItemsList } = await import(`data:text/javascript;base64,${sourceModule.toString("base64")}`);
+const { mountAdminItemsList } = await import(`data:text/javascript;base64,${Buffer.from(sourceModule.toString().replace("./admin-item-editor.js", editorUrl)).toString("base64")}`);
 const accessModule = await readFile(new URL("../public/js/admin-access.js", import.meta.url));
 const { createAdminAccess } = await import(`data:text/javascript;base64,${accessModule.toString("base64")}`);
 
@@ -91,7 +93,9 @@ test("dispose clears the list and ignores a late response", async () => {
 });
 
 test("auth adapter fetches items only for an authorized admin and disposes on logout", async () => {
-    const source = await readFile(new URL("../public/js/admin-auth.js", import.meta.url), "utf8");
+    const editorCode = await readFile(new URL("../public/js/admin-item-editor.js", import.meta.url));
+const editorUrl = `data:text/javascript;base64,${editorCode.toString("base64")}`;
+const source = await readFile(new URL("../public/js/admin-auth.js", import.meta.url), "utf8");
     const page = await readFile(new URL("../public/admin/admin-items.html", import.meta.url), "utf8");
     assert.match(page, /data-admin-page="items"/);
     assert.doesNotMatch(page, /黒色の財布|2026\/11\/20|itemList\.appendChild/);
@@ -118,6 +122,8 @@ test("auth adapter fetches items only for an authorized admin and disposes on lo
                 getItems();
                 return () => { disposed++; };
             },
+            deleteLostItem: () => assert.fail("no delete in auth-only test"),
+            updateLostItem: () => assert.fail("no save in list auth test"),
             getLostItemById: () => assert.fail("no detail click"),
             getLostItems: () => { fetches++; return Promise.resolve([]); },
             getDashboardCounts: () => assert.fail("items screen must not fetch dashboard counts"),

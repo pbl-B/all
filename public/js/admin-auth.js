@@ -1,6 +1,6 @@
 import { getDashboardCounts } from "./data/dashboard.js";
 import { mountAdminDashboard } from "./admin-dashboard.js";
-import { getLostItems, getLostItemById } from "./data/lostItems.js";
+import { getLostItems, getLostItemById, updateLostItem, deleteLostItem } from "./data/lostItems.js";
 import { mountAdminItemsList } from "./admin-items-list.js";
 import { getCurrentUser, getUserProfile } from "./data/auth.js";
 import { supabaseClient } from "./data/supabaseClient.js";
@@ -35,7 +35,7 @@ const access = createAdminAccess({
         status.hidden = true;
         root.hidden = false;
         disposeDashboard = root.dataset && root.dataset.adminPage === "items"
-            ? mountAdminItemsList(root, getLostItems, getLostItemById)
+            ? mountAdminItemsList(root, getLostItems, getLostItemById, updateLostItem, deleteLostItem)
             : mountAdminDashboard(root, getDashboardCounts);
     }
 });

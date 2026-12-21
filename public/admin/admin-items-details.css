@@ -10,3 +10,5 @@
 #item-detail-dialog::backdrop { background: rgb(0 0 0 / 40%); }
 #item-detail-dialog dt { font-weight: bold; margin-top: 12px; }
 #item-detail-dialog dd { margin: 4px 0 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+#item-edit-form input, #item-edit-form textarea { box-sizing: border-box; width: 100%; margin-top: 4px; }

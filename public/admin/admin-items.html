@@ -86,6 +86,20 @@
             <dt>保管場所</dt><dd data-item-field="storage_location"></dd>
             <dt>現在の状態</dt><dd data-item-field="status"></dd>
         </dl>
+        <button id="item-detail-delete" type="button" hidden>削除</button>
+        <button id="item-detail-edit" type="button" hidden>編集</button>
+        <p id="item-edit-status" role="status" aria-live="polite"></p>
+        <form id="item-edit-form" hidden>
+            <p><label>落とし物名 <input name="item_name" type="text" required></label></p>
+            <p><label>特徴・説明 <textarea name="description" rows="4"></textarea></label></p>
+            <p><label>発見場所 <input name="found_location" type="text"></label></p>
+            <p><label>発見日時（日本時間） <input name="found_date" type="datetime-local" step="0.001"></label></p>
+            <p>未設定の発見日時はそのまま保存できます。設定済みの日時は空欄にできません。</p>
+            <p><label>保管場所 <input name="storage_location" type="text"></label></p>
+            <button id="item-edit-save" type="submit">保存</button>
+            <button id="item-edit-cancel" type="button">キャンセル</button>
+        </form>
+
         <button id="item-detail-close" type="button" autofocus>閉じる</button>
     </dialog>
 
