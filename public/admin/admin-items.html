@@ -9,7 +9,7 @@
 </head>
 <body>
 <p id="admin-auth-status" role="status">管理者権限を確認しています…。表示されない場合はJavaScript・通信状態を確認して再読み込みしてください。</p>
-<main id="admin-content" hidden></main>
+<main id="admin-content" data-admin-page="items" hidden></main>
 <template id="admin-template">
 
     <h2>落とし物管理者画面（管理者）</h2>
@@ -26,7 +26,8 @@
 
         <!-- 新規登録ボタン -->
         <div class="register-area">
-            <button type="button" id="open-form">＋</button>
+            <button type="button" id="open-form" aria-label="新規登録機能は準備中です" disabled>＋</button>
+            <span>新規登録機能は準備中です。</span>
         </div>
 
         <!-- 登録フォーム -->
@@ -36,21 +37,21 @@
             <form id="item-form">
                 <p>
                     <label for="item-name">落とし物：</label>
-                    <input type="text" id="item-name" required>
+                    <input type="text" id="item-name" required disabled>
                 </p>
 
                 <p>
                     <label for="item-place">発見場所：</label>
-                    <input type="text" id="item-place" required>
+                    <input type="text" id="item-place" required disabled>
                 </p>
 
                 <p>
                     <label for="item-date">発見日：</label>
-                    <input type="date" id="item-date" required>
+                    <input type="date" id="item-date" required disabled>
                 </p>
 
-                <button type="submit">登録</button>
-                <button type="button" id="close-form">キャンセル</button>
+                <button type="submit" disabled>登録</button>
+                <button type="button" id="close-form" disabled>キャンセル</button>
             </form>
         </div>
 
@@ -65,93 +66,11 @@
                 </tr>
             </thead>
 
-            <tbody id="item-list">
-                <tr>
-                    <td>001</td>
-                    <td>黒色の財布</td>
-                    <td>図書館</td>
-                    <td>2026/11/20</td>
-                </tr>
-
-                <tr>
-                    <td>002</td>
-                    <td>傘</td>
-                    <td>食堂</td>
-                    <td>2026/11/21</td>
-                </tr>
-
-                <tr>
-                    <td>003</td>
-                    <td>学生証</td>
-                    <td>講義棟</td>
-                    <td>2026/11/22</td>
-                </tr>
-
-                <tr>
-                    <td>004</td>
-                    <td>イヤホン</td>
-                    <td>体育館</td>
-                    <td>2026/11/23</td>
-                </tr>
-            </tbody>
+            <tbody id="item-list"></tbody>
         </table>
+        <p id="item-list-status" role="status" aria-live="polite">保管中の落とし物を読み込み中です…</p>
 
     </div>
-
-    <script>
-        const openForm = document.getElementById("open-form");
-        const closeForm = document.getElementById("close-form");
-        const registerForm = document.getElementById("register-form");
-        const itemForm = document.getElementById("item-form");
-        const itemList = document.getElementById("item-list");
-
-        // 登録フォームを表示
-        openForm.addEventListener("click", function () {
-            registerForm.hidden = false;
-        });
-
-        // 登録フォームを閉じる
-        closeForm.addEventListener("click", function () {
-            registerForm.hidden = true;
-            itemForm.reset();
-        });
-
-        // 落とし物を登録
-        itemForm.addEventListener("submit", function (event) {
-            event.preventDefault();
-
-            const name = document.getElementById("item-name").value;
-            const place = document.getElementById("item-place").value;
-            const date = document.getElementById("item-date").value;
-
-            // 新しい行を作成
-            const row = document.createElement("tr");
-
-            // 管理番号を自動で設定
-            const number = String(itemList.rows.length + 1).padStart(3, "0");
-
-            const values = [
-                number,
-                name,
-                place,
-                date.replaceAll("-", "/")
-            ];
-
-            // 各項目をセルに追加
-            values.forEach(function (value) {
-                const cell = document.createElement("td");
-                cell.textContent = value;
-                row.appendChild(cell);
-            });
-
-            // 一覧の最後に追加
-            itemList.appendChild(row);
-
-            // フォームを閉じて入力内容をリセット
-            itemForm.reset();
-            registerForm.hidden = true;
-        });
-    </script>
 
 </template>
 <script type="module" src="../js/admin-auth.js"></script>
