@@ -16,6 +16,38 @@ export function mountAdminMissingList(root, getMissingReports) {
     const status = root.querySelector("#missing-list-status");
     if (!list || !status) return () => {};
     let active = true;
+    const dialog = root.querySelector("#missing-detail-dialog");
+    const close = root.querySelector("#missing-detail-close");
+    const detailFields = ["report_id", "item_name", "description", "lost_location", "lost_date", "status"];
+    let cachedReports = [];
+    function clearDetail() {
+        if (!dialog) return;
+        for (const key of detailFields) dialog.querySelector(`[data-report-field="${key}"]`).textContent = "";
+    }
+    function closeDetail() {
+        clearDetail();
+        if (dialog?.open) dialog.close();
+    }
+    function onCancel(event) { event.preventDefault(); closeDetail(); }
+    function onClose() { if (!dialog.open) clearDetail(); }
+    function showDetail(index) {
+        if (!active || !dialog) return;
+        const report = cachedReports[index];
+        if (!report) return;
+        clearDetail();
+        for (const key of detailFields) {
+            let value = report[key];
+            if (key === "lost_date") value = japanDate(value);
+            if (key === "status") value = value === "searching" ? "捜索中" : value === "resolved" ? "解決済み" : "不明";
+            if (value == null || String(value).trim() === "") value = key === "description" ? "説明は登録されていません。" : "未設定";
+            dialog.querySelector(`[data-report-field="${key}"]`).textContent = String(value);
+        }
+        if (!dialog.open) dialog.showModal();
+    }
+    close?.addEventListener("click", closeDetail);
+    dialog?.addEventListener("cancel", onCancel);
+    dialog?.addEventListener("close", onClose);
+
     list.replaceChildren();
     status.textContent = "紛失物一覧を読み込み中です…";
     void (async () => {
@@ -25,7 +57,9 @@ export function mountAdminMissingList(root, getMissingReports) {
             if (!Array.isArray(reports) || reports.some(row => !row || typeof row !== "object" || Array.isArray(row))) {
                 throw new Error("Invalid missing reports");
             }
-            const rows = reports.map(report => {
+            // Retain only the six display fields; do not cache contact/user information.
+            cachedReports = reports.map(report => Object.fromEntries(detailFields.map(key => [key, report[key]])));
+            const rows = cachedReports.map((report, index) => {
                 const row = document.createElement("tr");
                 const state = report.status === "searching" ? "捜索中" : report.status === "resolved" ? "解決済み" : "不明";
                 for (const value of [report.report_id, report.item_name, report.lost_location, japanDate(report.lost_date), state]) {
@@ -33,6 +67,13 @@ export function mountAdminMissingList(root, getMissingReports) {
                     cell.textContent = value == null || value === "" ? "未設定" : String(value);
                     row.appendChild(cell);
                 }
+                const action = document.createElement("td");
+                const button = document.createElement("button");
+                button.type = "button";
+                button.textContent = "詳細";
+                button.addEventListener("click", () => showDetail(index));
+                action.appendChild(button);
+                row.appendChild(action);
                 return row;
             });
             list.replaceChildren(...rows);
@@ -45,6 +86,11 @@ export function mountAdminMissingList(root, getMissingReports) {
     })();
     return () => {
         active = false;
+        cachedReports = [];
+        closeDetail();
+        close?.removeEventListener("click", closeDetail);
+        dialog?.removeEventListener("cancel", onCancel);
+        dialog?.removeEventListener("close", onClose);
         list.replaceChildren();
         status.textContent = "";
     };

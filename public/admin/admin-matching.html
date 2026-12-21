@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI照合（管理者）</title>
+    <link rel="stylesheet" href="admin.css">
+    <link rel="stylesheet" href="admin-matching.css">
+</head>
+<body class="admin-matching-page">
+<p id="admin-auth-status" role="status">管理者権限を確認しています…。表示されない場合はJavaScript・通信状態を確認して再読み込みしてください。</p>
+<main id="admin-content" data-admin-page="matching" hidden></main>
+<template id="admin-template">
+    <h2>落とし物管理者画面（管理者）</h2>
+    <div class="container">
+        <h1>AI照合</h1>
+        <div class="top-link"><a href="admin.html">管理者トップへ戻る</a></div>
+        <section class="matching-mode" aria-labelledby="matching-auto-title">
+            <h2 id="matching-auto-title">自動検索</h2>
+            <p>簡易的な文字・特徴の比較で候補を最大3組に絞り、その内容を確認してからAI照合します。</p>
+            <p class="matching-search-notice">検索結果は全組み合わせをAIで照合したものではありません。本当の一致候補を見逃す場合があります。必要に応じて下の手動照合を利用してください。</p>
+            <button id="matching-auto-search" type="button">一致候補を自動検索</button>
+            <p id="matching-auto-status" role="status" aria-live="polite"></p>
+            <h3>簡易検索で抽出した候補（AI判定ではありません）</h3>
+            <div id="matching-auto-candidates"></div>
+            <p>候補の物品名・特徴・場所・日時がGeminiへの送信対象です。個人情報が含まれていないことを確認してください。</p>
+            <button id="matching-auto-run" type="button" disabled>AIでまとめて照合</button>
+            <h3>AI照合済みの結果（高・中・低の順）</h3>
+            <div id="matching-auto-results" aria-live="polite" hidden></div>
+        </section>
+        <section class="matching-mode" aria-labelledby="matching-manual-title">
+            <h2 id="matching-manual-title">手動照合</h2>
+
+        <p>保管中の落とし物と捜索中の紛失物を1件ずつ選択してください。候補はページを開いた時点の情報です。</p>
+        <p><label for="matching-lost">落とし物：</label><select id="matching-lost" disabled></select></p>
+        <p><label for="matching-missing">紛失物：</label><select id="matching-missing" disabled></select></p>
+        <h2>送信前の確認</h2>
+        <pre id="matching-preview"></pre>
+        <p>物品名・説明・場所・日時を送信します。説明に氏名・メールなどの個人情報が含まれていないことを確認してください。</p>
+        <button id="matching-run" type="button" disabled>AIで照合</button>
+        <p id="matching-status" role="status" aria-live="polite"></p>
+        <section id="matching-result" aria-label="AI照合結果" aria-live="polite" hidden></section>
+        </section>
+        <p>AI判定は参考情報です。返却・解決済みへの変更、申請登録、学生への連絡は自動で行いません。</p>
+        <p>1管理者1日20回・全体100回まで（日本時間0時切り替え）。AI通信失敗時も回数を消費する場合があります。自動再試行は行いません。</p>
+    </div>
+</template>
+<script type="module" src="../js/admin-auth.js"></script>
+</body>
+</html>

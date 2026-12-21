@@ -1,0 +1,12 @@
+#missing-detail-dialog {
+    width: min(36rem, 85vw);
+    max-height: 80vh;
+    overflow-y: auto;
+    border: 1px solid #183454;
+    border-radius: 8px;
+    padding: 24px;
+    text-align: left;
+}
+#missing-detail-dialog::backdrop { background: rgb(0 0 0 / 40%); }
+#missing-detail-dialog dt { font-weight: bold; margin-top: 12px; }
+#missing-detail-dialog dd { margin: 4px 0 12px; white-space: pre-wrap; overflow-wrap: anywhere; }

@@ -1,3 +1,4 @@
+import { mountAdminMatching } from "./admin-matching.js";
 import { getMissingReports } from "./data/missingReports.js";
 import { mountAdminMissingList } from "./admin-missing-list.js";
 import { getDashboardCounts } from "./data/dashboard.js";
@@ -40,7 +41,12 @@ const access = createAdminAccess({
             ? mountAdminItemsList(root, getLostItems, getLostItemById, updateLostItem, deleteLostItem)
             : root.dataset && root.dataset.adminPage === "missing"
                 ? mountAdminMissingList(root, getMissingReports)
-                : mountAdminDashboard(root, getDashboardCounts);
+                : root.dataset && root.dataset.adminPage === "matching"
+                    ? mountAdminMatching(root, {
+                        getLostItems, getMissingReports,
+                        invoke: (name, options) => supabaseClient.functions.invoke(name, options)
+                    })
+                    : mountAdminDashboard(root, getDashboardCounts);
     }
 });
 

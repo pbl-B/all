@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>紛失物一覧（管理者）</title>
     <link rel="stylesheet" href="admin.css">
+    <link rel="stylesheet" href="admin-missing-details.css">
 </head>
 <body>
 <p id="admin-auth-status" role="status">管理者権限を確認しています…。表示されない場合はJavaScript・通信状態を確認して再読み込みしてください。</p>
@@ -22,11 +23,26 @@
                 <th scope="col">紛失場所</th>
                 <th scope="col">紛失日時（日本時間）</th>
                 <th scope="col">対応状況</th>
+                <th scope="col">詳細</th>
             </tr></thead>
             <tbody id="missing-list"></tbody>
         </table>
         <p id="missing-list-status" role="status" aria-live="polite">紛失物一覧を読み込み中です…</p>
     </div>
+    <dialog id="missing-detail-dialog" aria-labelledby="missing-detail-title">
+        <h2 id="missing-detail-title">紛失物の詳細</h2>
+        <p>一覧取得時点の情報です。最新の情報はページを再読み込みして確認してください。</p>
+        <dl>
+            <dt>紛失物登録ID</dt><dd data-report-field="report_id"></dd>
+            <dt>物品名</dt><dd data-report-field="item_name"></dd>
+            <dt>特徴・説明</dt><dd data-report-field="description"></dd>
+            <dt>紛失場所</dt><dd data-report-field="lost_location"></dd>
+            <dt>紛失日時（日本時間）</dt><dd data-report-field="lost_date"></dd>
+            <dt>対応状況</dt><dd data-report-field="status"></dd>
+        </dl>
+        <button id="missing-detail-close" type="button" autofocus>閉じる</button>
+    </dialog>
+
 </template>
 <script type="module" src="../js/admin-auth.js"></script>
 </body>
