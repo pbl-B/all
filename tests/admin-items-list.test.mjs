@@ -11,6 +11,7 @@ const { createAdminAccess } = await import(`data:text/javascript;base64,${access
 function node() {
     return {
         textContent: "",
+        addEventListener() {},
         children: [],
         replaceChildren(...children) { this.children = children; },
         appendChild(child) { this.children.push(child); }
@@ -28,6 +29,7 @@ function screen() {
     return { list, status, root };
 }
 
+globalThis.document = { createElement: node };
 const flush = () => new Promise(resolve => setImmediate(resolve));
 
 test("renders database item_id and fields as text", async () => {
@@ -43,7 +45,7 @@ test("renders database item_id and fields as text", async () => {
     assert.match(ui.status.textContent, /読み込み中/);
     await flush();
     assert.equal(calls, 1);
-    assert.deepEqual(ui.list.children[0].children.map(cell => cell.textContent), [
+    assert.deepEqual(ui.list.children[0].children.slice(0, 4).map(cell => cell.textContent), [
         "731", "<img src=x onerror=alert(1)>", "図書館", "2026/11/21 10:30"
     ]);
     assert.equal(ui.status.textContent, "");
@@ -116,6 +118,7 @@ test("auth adapter fetches items only for an authorized admin and disposes on lo
                 getItems();
                 return () => { disposed++; };
             },
+            getLostItemById: () => assert.fail("no detail click"),
             getLostItems: () => { fetches++; return Promise.resolve([]); },
             getDashboardCounts: () => assert.fail("items screen must not fetch dashboard counts"),
             getCurrentUser: async () => role ? { id: role } : null,

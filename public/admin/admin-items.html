@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>保管中一覧</title>
     <link rel="stylesheet" href="admin.css">
+    <link rel="stylesheet" href="admin-items-details.css">
 </head>
 <body>
 <p id="admin-auth-status" role="status">管理者権限を確認しています…。表示されない場合はJavaScript・通信状態を確認して再読み込みしてください。</p>
@@ -63,6 +64,7 @@
                     <th>落とし物</th>
                     <th>発見場所</th>
                     <th>発見日</th>
+                    <th>詳細</th>
                 </tr>
             </thead>
 
@@ -71,6 +73,21 @@
         <p id="item-list-status" role="status" aria-live="polite">保管中の落とし物を読み込み中です…</p>
 
     </div>
+
+    <dialog id="item-detail-dialog" aria-labelledby="item-detail-title">
+        <h2 id="item-detail-title">落とし物の詳細</h2>
+        <p id="item-detail-status" role="status" aria-live="polite"></p>
+        <dl id="item-detail-values" hidden>
+            <dt>管理番号</dt><dd data-item-field="item_id"></dd>
+            <dt>落とし物名</dt><dd data-item-field="item_name"></dd>
+            <dt>特徴・説明</dt><dd data-item-field="description"></dd>
+            <dt>発見場所</dt><dd data-item-field="found_location"></dd>
+            <dt>発見日時（日本時間）</dt><dd data-item-field="found_date"></dd>
+            <dt>保管場所</dt><dd data-item-field="storage_location"></dd>
+            <dt>現在の状態</dt><dd data-item-field="status"></dd>
+        </dl>
+        <button id="item-detail-close" type="button" autofocus>閉じる</button>
+    </dialog>
 
 </template>
 <script type="module" src="../js/admin-auth.js"></script>
