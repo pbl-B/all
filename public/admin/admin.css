@@ -1,0 +1,157 @@
+
+/* 全体 */
+body {
+    font-family: "Yu Gothic", "Meiryo", sans-serif;
+    margin: 20px 30px;
+}
+
+/* メイン画面 */
+.container {
+    border: 1px solid black;
+    text-align: center;
+    padding: 20px;
+    min-height: 480px;
+}
+
+/* タイトル */
+h1 {
+    color: #0072ce;
+    font-size: 30px;
+}
+
+/* 説明文 */
+.container > p {
+    margin-bottom: 30px;
+}
+
+/* 管理者トップ画面のカード配置 */
+.card-container {
+    display: flex;
+    justify-content: center;
+    gap: 70px;
+    margin: 50px 0;
+}
+
+/* 管理者トップ画面のカード */
+.card {
+    width: 165px;
+    height: 145px;
+    border: 1px solid #183454;
+    border-radius: 8px;
+    text-decoration: none;
+    color: black;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.card:hover {
+    background-color: #f0f6fc;
+}
+
+.card h3 {
+    font-size: 20px;
+}
+
+.card p {
+    font-size: 20px;
+    font-weight: bold;
+}
+
+/* 管理者トップ画面の説明 */
+.description {
+    color: gray;
+    margin-top: 50px;
+}
+
+/* 一覧画面のトップへのリンク */
+.top-link {
+    text-align: left;
+    margin: 20px 0;
+}
+
+.top-link a {
+    color: #0072ce;
+}
+
+/* 一覧表 */
+table {
+    width: 90%;
+    margin: 30px auto;
+    border-collapse: collapse;
+}
+
+th, td {
+    border: 1px solid #999;
+    padding: 15px;
+    text-align: center;
+}
+
+th {
+    background-color: #eaf3fb;
+}
+
+/* 確認ボタン */
+button {
+    padding: 6px 18px;
+    background-color: #0072ce;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+button:hover {
+    background-color: #005ba5;
+}
+
+
+/* 新規登録ボタン */
+.register-area {
+    text-align: right;
+    margin: 20px 5%;
+}
+
+#open-form {
+    font-size: 24px;
+    padding: 4px 15px;
+}
+
+/* 登録フォーム */
+#register-form {
+    border: 1px solid #999;
+    padding: 20px;
+    margin: 20px auto;
+    width: 80%;
+    text-align: center;
+}
+
+#register-form p {
+    margin: 15px;
+}
+
+#register-form input {
+    padding: 5px;
+}
+
+#register-form button {
+    margin: 5px;
+}
+
+
+/* 返却ボタン */
+button {
+    padding: 6px 18px;
+    background-color: #0072ce;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+button:hover {
+    background-color: #005ba5;
+}
+
+
