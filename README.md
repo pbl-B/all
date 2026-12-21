@@ -2,9 +2,9 @@
 
 このREADMEは、**統合作業中の管理者画面を各メンバーのPCで確認するための手順**です。
 
-> **現在の対象ブランチ：** `integration/sato-admin-pages`  
-> **動作確認済み：** 管理者トップの認証・権限確認、Supabaseからの件数表示（2026年12月21日時点）  
-> **注意：** 管理者の各一覧・返却ボタンなどは、まだSupabaseへの統合が完了していません。
+> **現在の対象ブランチ：** `integration/admin-items-list`
+> **実Supabaseで動作確認済み：** 管理者トップの認証・権限確認、Supabaseからの件数表示（2026年12月21日時点）
+> **注意：** 保管中一覧は実装済みですが、実アカウントでの接続確認は未実施です。その他の一覧・返却処理は統合中です。
 
 ## 1. 必要なもの
 
@@ -22,7 +22,7 @@
 ターミナルで適当な保存先フォルダに移動して、次を実行します。
 
 ```bash
-git clone --branch integration/sato-admin-pages https://github.com/pbl-B/all.git
+git clone --branch integration/admin-items-list https://github.com/pbl-B/all.git
 cd all
 ```
 
@@ -32,8 +32,8 @@ cd all
 
 ```bash
 git fetch origin
-git switch integration/sato-admin-pages
-git pull --ff-only origin integration/sato-admin-pages
+git switch integration/admin-items-list
+git pull --ff-only origin integration/admin-items-list
 ```
 
 `git switch` が失敗する場合は、ローカルの未保存変更やブランチの状態を確認してください。**作業中のファイルを無理に上書きしないでください。**
@@ -64,6 +64,7 @@ python -m http.server 5500 --bind 127.0.0.1
 3. **同じブラウザ・同じ通常ウィンドウ**で、次の管理者トップを開きます。  
    <http://127.0.0.1:5500/public/admin/admin.html>
 4. 「保管中」「受け取り申請」「返却済み」「紛失物登録」の4項目に件数が表示されることを確認します。
+5. 同じブラウザで <http://127.0.0.1:5500/public/admin/admin-items.html> を開き、保管中一覧が表示されることを確認します。
 
 **重要：** アドレスの `127.0.0.1` とポート `5500` は統一してください。`localhost` と `127.0.0.1` を混在させるとログイン状態が共有されないことがあります。
 
@@ -93,7 +94,7 @@ InPrivateウィンドウのAPI動作確認ページでテスト用の**学生ア
 | --- | --- |
 | 管理者トップ（`public/admin/admin.html`） | **実Supabaseの件数を表示** |
 | 管理者認証・権限チェック | **実ブラウザで管理者・未ログイン・学生の挙動を確認済み** |
-| 保管中一覧（`admin-items.html`） | HTMLは配置済み。固定表示・画面内処理を含み、実DBとの統合は未完了 |
+| 保管中一覧（`admin-items.html`） | `getLostItems()` で管理者向けに保管中データを表示。実アカウント接続確認・登録・詳細・編集・削除は未実施 |
 | 受け取り申請一覧（`admin-requests.html`） | HTMLは配置済み。`localStorage`を使った処理が残り、実DBとの統合は未完了 |
 | 返却済み一覧（`admin-returned.html`） | HTMLは配置済み。実DBとの統合は未完了 |
 | 返却完了・Gemini AI照合 | 共通処理の実装はあるが、管理者の実画面からの統合・確認は今後 |
@@ -122,8 +123,9 @@ InPrivateウィンドウのAPI動作確認ページでテスト用の**学生ア
 
 ## 9. 開発メモ
 
-- 現在の作業ブランチ：`integration/sato-admin-pages`
+- 現在の作業ブランチ：`integration/admin-items-list`
 - 管理者トップの件数取得：`public/js/admin-dashboard.js`
+- 保管中一覧：`public/js/admin-items-list.js`（`getLostItems()` を利用）
 - 管理者画面の認証制御：`public/js/admin-auth.js`, `public/js/admin-access.js`
 - データアクセス関数の編集元：`data-api/js/`
 - ブラウザ配信用コピー：`public/js/data/`
