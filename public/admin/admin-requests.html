@@ -9,6 +9,9 @@
     <link rel="stylesheet" href="admin.css">
 </head>
 <body>
+<p id="admin-auth-status" role="status">管理者権限を確認しています…。表示されない場合はJavaScript・通信状態を確認して再読み込みしてください。</p>
+<main id="admin-content" hidden></main>
+<template id="admin-template">
 
     <h2>落とし物管理者画面（管理者）</h2>
 
@@ -158,6 +161,8 @@
         showRequests();
     </script>
 
+</template>
+<script type="module" src="../js/admin-auth.js"></script>
 </body>
 </html>
 

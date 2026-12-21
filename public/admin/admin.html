@@ -8,40 +8,51 @@
     <link rel="stylesheet" href="admin.css">
 </head>
 <body>
+<p id="admin-auth-status" role="status">管理者権限を確認しています…。表示されない場合はJavaScript・通信状態を確認して再読み込みしてください。</p>
+<main id="admin-content" hidden></main>
+<template id="admin-template">
 
     <h2>落とし物管理者画面（管理者）</h2>
 
-    <div class="container">
+    <div class="container" data-dashboard>
 
         <h1>落とし物管理</h1>
 
         <p>確認したい項目を選んでください</p>
+        <p data-dashboard-status role="status" aria-live="polite">件数を読み込み中です…</p>
 
         <div class="card-container">
 
             <a href="admin-items.html" class="card">
                 <h3>保管中</h3>
-                <p>24件</p>
+                <p data-count="stored">—</p>
             </a>
 
             <a href="admin-requests.html" class="card">
                 <h3>受け取り申請</h3>
-                <p>5件</p>
+                <p data-count="applications">—</p>
             </a>
 
             <a href="admin-returned.html" class="card">
                 <h3>返却済み</h3>
-                <p>30件</p>
+                <p data-count="returned">—</p>
             </a>
+
+            <div class="card">
+                <h3>紛失物登録</h3>
+                <p data-count="missingReports">—</p>
+            </div>
 
         </div>
 
         <p class="description">
-            カードを押すと、それぞれの一覧画面に移動します。
+            保管中・受け取り申請・返却済みのカードを押すと、それぞれの一覧画面に移動します。
         </p>
 
     </div>
 
+</template>
+<script type="module" src="../js/admin-auth.js"></script>
 </body>
 </html>
 
