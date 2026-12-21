@@ -1,0 +1,168 @@
+
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>受け取り申請一覧</title>
+    <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<p id="admin-auth-status" role="status">管理者権限を確認しています…。表示されない場合はJavaScript・通信状態を確認して再読み込みしてください。</p>
+<main id="admin-content" hidden></main>
+<template id="admin-template">
+
+    <h2>落とし物管理者画面（管理者）</h2>
+
+    <div class="container">
+
+        <h1>受け取り申請一覧</h1>
+
+        <p>学生から届いた受け取り申請の一覧です。</p>
+
+        <div class="top-link">
+            <a href="admin.html">管理者トップへ戻る</a>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>申請番号</th>
+                    <th>落とし物</th>
+                    <th>申請者</th>
+                    <th>申請日</th>
+                    <th>返却</th>
+                </tr>
+            </thead>
+
+            <tbody id="request-list"></tbody>
+        </table>
+
+    </div>
+
+    <script>
+        // 初期データ
+        const initialRequests = [
+            {
+                id: "001",
+                item: "黒色の財布",
+                owner: "山田太郎",
+                date: "2026/11/24"
+            },
+            {
+                id: "002",
+                item: "学生証",
+                owner: "佐藤花子",
+                date: "2026/11/25"
+            },
+            {
+                id: "003",
+                item: "イヤホン",
+                owner: "鈴木一郎",
+                date: "2026/11/26"
+            }
+        ];
+
+        // 申請一覧を取得
+        let requests = JSON.parse(
+            localStorage.getItem("requests")
+        );
+
+        // 初回アクセス時のみ初期データを保存
+        if (requests === null) {
+            requests = initialRequests;
+            localStorage.setItem("requests", JSON.stringify(requests));
+        }
+
+        // 返却済み一覧を取得
+        let returnedItems = JSON.parse(
+            localStorage.getItem("returnedItems")
+        ) || [];
+
+        // 申請一覧を表示する
+        function showRequests() {
+            const list = document.getElementById("request-list");
+
+            list.innerHTML = "";
+
+            requests.forEach(function (request) {
+                const row = document.createElement("tr");
+
+                const values = [
+                    request.id,
+                    request.item,
+                    request.owner,
+                    request.date
+                ];
+
+                values.forEach(function (value) {
+                    const cell = document.createElement("td");
+                    cell.textContent = value;
+                    row.appendChild(cell);
+                });
+
+                // 返却ボタン
+                const buttonCell = document.createElement("td");
+                const button = document.createElement("button");
+
+                button.textContent = "返却";
+
+                button.addEventListener("click", function () {
+                    returnItem(request.id);
+                });
+
+                buttonCell.appendChild(button);
+                row.appendChild(buttonCell);
+
+                list.appendChild(row);
+            });
+        }
+
+        // 返却処理
+        function returnItem(id) {
+            const result = confirm("この落とし物を返却済みにしますか？");
+
+            if (!result) {
+                return;
+            }
+
+            // 返却する申請を取得
+            const request = requests.find(function (item) {
+                return item.id === id;
+            });
+
+            if (!request) {
+                return;
+            }
+
+            // 返却済み一覧に追加
+            returnedItems.push({
+                id: request.id,
+                item: request.item,
+                owner: request.owner,
+                date: new Date().toLocaleDateString("ja-JP")
+            });
+
+            // 申請一覧から削除
+            requests = requests.filter(function (item) {
+                return item.id !== id;
+            });
+
+            // データを保存
+            localStorage.setItem("requests", JSON.stringify(requests));
+            localStorage.setItem("returnedItems", JSON.stringify(returnedItems));
+
+            // 画面を更新
+            showRequests();
+        }
+
+        // 初期表示
+        showRequests();
+    </script>
+
+</template>
+<script type="module" src="../js/admin-auth.js"></script>
+</body>
+</html>
+

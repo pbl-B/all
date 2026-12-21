@@ -1,0 +1,76 @@
+
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>返却済み一覧</title>
+    <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<p id="admin-auth-status" role="status">管理者権限を確認しています…。表示されない場合はJavaScript・通信状態を確認して再読み込みしてください。</p>
+<main id="admin-content" hidden></main>
+<template id="admin-template">
+
+    <h2>落とし物管理者画面（管理者）</h2>
+
+    <div class="container">
+
+        <h1>返却済みの落とし物</h1>
+
+        <p>返却が完了した落とし物の一覧です。</p>
+
+        <div class="top-link">
+            <a href="admin.html">管理者トップへ戻る</a>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>管理番号</th>
+                    <th>落とし物</th>
+                    <th>返却先</th>
+                    <th>返却日</th>
+                </tr>
+            </thead>
+
+            <tbody id="returned-list"></tbody>
+        </table>
+
+    </div>
+
+    <script>
+        // 返却済みデータを取得
+        const returnedItems = JSON.parse(
+            localStorage.getItem("returnedItems")
+        ) || [];
+
+        const list = document.getElementById("returned-list");
+
+        // 返却済み一覧を表示
+        returnedItems.forEach(function (item) {
+            const row = document.createElement("tr");
+
+            const values = [
+                item.id,
+                item.item,
+                item.owner,
+                item.date
+            ];
+
+            values.forEach(function (value) {
+                const cell = document.createElement("td");
+                cell.textContent = value;
+                row.appendChild(cell);
+            });
+
+            list.appendChild(row);
+        });
+    </script>
+
+</template>
+<script type="module" src="../js/admin-auth.js"></script>
+</body>
+</html>
+
