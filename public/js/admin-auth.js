@@ -1,3 +1,5 @@
+import { getMissingReports } from "./data/missingReports.js";
+import { mountAdminMissingList } from "./admin-missing-list.js";
 import { getDashboardCounts } from "./data/dashboard.js";
 import { mountAdminDashboard } from "./admin-dashboard.js";
 import { getLostItems, getLostItemById, updateLostItem, deleteLostItem } from "./data/lostItems.js";
@@ -36,7 +38,9 @@ const access = createAdminAccess({
         root.hidden = false;
         disposeDashboard = root.dataset && root.dataset.adminPage === "items"
             ? mountAdminItemsList(root, getLostItems, getLostItemById, updateLostItem, deleteLostItem)
-            : mountAdminDashboard(root, getDashboardCounts);
+            : root.dataset && root.dataset.adminPage === "missing"
+                ? mountAdminMissingList(root, getMissingReports)
+                : mountAdminDashboard(root, getDashboardCounts);
     }
 });
 
